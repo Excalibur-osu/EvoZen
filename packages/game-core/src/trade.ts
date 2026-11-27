@@ -99,8 +99,6 @@ export function getSellPrice(resourceId: string, state?: GameState): number {
   const traitMult = state ? getTradeSellPriceMultiplier(state) : 1;
   let price = ((value * ratio) / 4) * traitMult;
 
-  // Wharf bonus: each wharf provides a stacking 1% sell price increase
-  // 对标 legacy resources.js L1978-1979: price *= (1 + wharf.count * 0.01)
   if (state && (state.city['wharf'] as { count?: number })?.count) {
     const wharfCount = (state.city['wharf'] as { count: number }).count;
     price *= 1 + wharfCount * 0.01;
@@ -275,18 +273,14 @@ export function getMaxTradeRoutes(state: GameState): number {
   const routesPerPost = tradeLevel >= 1 ? tradeLevel + 1 : 0;
   let totalRoutes = tradePostCount * routesPerPost;
 
-  // 对标原版 main.js L9890-9893:
-  // freight (trade:3) 后每座 storage_yard 额外提供 1 条贸易路线
   if (tradeLevel >= 3) {
     const storageYards = (state.city['storage_yard'] as { count: number } | undefined)?.count ?? 0;
     totalRoutes += storageYards;
   }
 
-  // 对标 actions.js L3214: wharf 每座 +2 贸易路线（无需通电）
   const wharves = (state.city['wharf'] as { count: number } | undefined)?.count ?? 0;
   totalRoutes += wharves * 2;
 
-  // 对标 main.js L9885-9889: GPS >=4 座时每座 +2 贸易路线
   totalRoutes += getGpsTradeRouteBonus(state);
 
   // 对标 legacy main.js：铁路每级提供的路线取决于当前路线分支。

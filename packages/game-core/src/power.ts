@@ -407,8 +407,6 @@ export function powerTick(state: GameState): PowerTickResult {
     applyFuelDelta(fuelDeltas, actualOn, generator.fuel);
   }
 
-  // swarm_satellite 特殊处理 — 对标 legacy main.js L1978-1997
-  // 需要支援才能工作，每座产出 0.35 电力（tech.swarm >= 4 时递增）
   const swarmControl = state.space['swarm_control'] as { count?: number; s_max?: number } | undefined;
   const swarmSatellite = state.space['swarm_satellite'] as { count?: number } | undefined;
   if (swarmControl && swarmSatellite && (swarmControl.count ?? 0) > 0 && (swarmSatellite.count ?? 0) > 0) {
@@ -431,7 +429,6 @@ export function powerTick(state: GameState): PowerTickResult {
   // ============================================================
   // 2. 用电阶段 — 按优先级分配电力
   // ============================================================
-  // 对标 legacy main.js L2108-2164
   let remainingPower = totalGenerated;
   let totalConsumed = 0;
 

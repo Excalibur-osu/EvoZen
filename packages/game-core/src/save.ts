@@ -173,6 +173,7 @@ function migrateState(state: GameState): GameState {
     'womling_village',
     'womling_farm',
     'womling_mine',
+    'womling_fun',
   ]) {
     const building = state.tauceti[id];
     if (building && (building.on === undefined || (building.on === 0 && building.count > 0))) {
@@ -201,6 +202,11 @@ function migrateState(state: GameState): GameState {
   if ((state.tech['tau_home'] ?? 0) >= 8) {
     state.tauceti['tau_factory'] ??= { count: 0, on: 0 };
   }
+  // tau_housing 只有 count，没有运行数；隔离路线旧存档补齐槽位并清掉历史 on 字段。
+  if ((state.tech['isolation'] ?? 0) >= 1) {
+    state.tauceti['tau_housing'] ??= { count: 0 };
+  }
+  if (state.tauceti['tau_housing']) delete state.tauceti['tau_housing'].on;
   if (!state.race['lone_survivor'] && (state.tech['tauceti'] ?? 0) >= 3) {
     const completed = (state.tech['tauceti'] ?? 0) >= 4;
     const minimum = completed ? TAUCETI_JUMP_GATE_SEGMENTS : 0;
@@ -227,6 +233,21 @@ function migrateState(state: GameState): GameState {
     state.tauceti['womling_village'] ??= { count: 1, on: 1 };
     state.tauceti['womling_farm'] ??= { count: 1, on: 1, farmers: 0 };
     state.tauceti['womling_mine'] ??= { count: 0, on: 0, miners: 0 };
+  }
+  if ((state.tech['tau_red'] ?? 0) >= 6) {
+    state.tauceti['womling_fun'] ??= { count: 0, on: 0 };
+  }
+  if ((state.tech['cloning'] ?? 0) >= 1) {
+    state.tauceti['cloning_facility'] ??= { count: 0, on: 0 };
+  }
+  if ((state.tech['focus_cure'] ?? 0) >= 4) {
+    state.race['vax'] = Number(state.race['vax'] ?? 0);
+  }
+  if ((state.tech['tau_red'] ?? 0) >= 7) {
+    const lab = state.tauceti['womling_lab'] ??= { count: 0, on: 0, scientist: 0, tech: 0 };
+    lab.scientist ??= 0;
+    lab.tech ??= 0;
+    state.tech['womling_tech'] ??= 0;
   }
   const overseer = state.tauceti['overseer'];
   if (overseer) {

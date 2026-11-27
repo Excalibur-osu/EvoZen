@@ -16,7 +16,6 @@ import { getBanquetHealingMultiplier } from './achievements';
 
 // ============================================================
 // 武器科技倍率
-// 对标 legacy civics.js L2114-2128: weaponTechModifer
 // ============================================================
 
 export function weaponTechModifier(state: GameState): number {
@@ -36,7 +35,6 @@ export function weaponTechModifier(state: GameState): number {
 
 // ============================================================
 // 军队评级（简化版）
-// 对标 legacy civics.js L2140-2165
 // ============================================================
 
 export function armyRating(
@@ -63,8 +61,6 @@ export function armyRating(
     army *= 1.35;
   }
 
-  // rage 行星特性：战斗力 ×1.05
-  // 对标 legacy civics.js L2288: armyRating *= rage.vars()[0]
   if (hasPlanetTrait(state, 'rage')) {
     army *= rageVars()[0];
   }
@@ -168,7 +164,6 @@ export function armorCalc(deaths: number, state: GameState): number {
 
 // ============================================================
 // 士兵训练 tick
-// 对标 legacy main.js L8008-8057
 // ============================================================
 
 export function tickTraining(state: GameState, timeMul: number): void {
@@ -185,8 +180,6 @@ export function tickTraining(state: GameState, timeMul: number): void {
 
   let rate = 2.5;
 
-  // diverse（人类）：训练速度下降。legacy main.js L8013: rate /= 1 + 25/100
-  // 在 boot_camp 乘法之前应用（对标 legacy 顺序）
   rate /= getTrainingSpeedDivisor(state);
 
   // boot_camp 加成
@@ -200,8 +193,6 @@ export function tickTraining(state: GameState, timeMul: number): void {
 
   garrison.rate = rate * timeMul;
 
-  // brute（兽人）：加法叠加训练加成。legacy main.js L8042: rate += vars()[1]/40 * time_mul
-  // 在 rate*timeMul 之后加（对标 legacy 顺序）
   garrison.rate += getBruteTrainingBonus(state, timeMul);
 
   garrison.progress += garrison.rate;
@@ -258,7 +249,6 @@ export function tickHealing(state: GameState, timeMul: number): void {
 
 // ============================================================
 // 佣兵费用
-// 对标 legacy civics.js L1128-1150
 // ============================================================
 
 export function mercCost(state: GameState): number {
@@ -270,7 +260,6 @@ export function mercCost(state: GameState): number {
     cost *= Math.pow(1.1, garrison.m_use);
   }
 
-  // brute（兽人）：佣兵费用 ×0.5。legacy civics.js L1138: cost *= 1 - vars()[0]/100, vars()[0]=50
   cost *= getMercCostMultiplier(state);
   cost *= getInflationMultiplier(state, 500);
 
@@ -279,7 +268,6 @@ export function mercCost(state: GameState): number {
 
 // ============================================================
 // 雇佣佣兵
-// 对标 legacy civics.js L1152-1172
 // ============================================================
 
 export function hireMerc(state: GameState): { success: boolean; cost: number } {
@@ -328,7 +316,6 @@ export const TACTIC_NAMES = [
 
 // ============================================================
 // 战役执行
-// 对标 legacy civics.js L1548-1900（简化版）
 // ============================================================
 
 export function warCampaign(state: GameState, govIndex: number): WarResult {
@@ -403,15 +390,12 @@ export function warCampaign(state: GameState, govIndex: number): WarResult {
   if (army > enemy) {
     // === 胜利 ===
     let deathCap = Math.floor(garrison.raid / (5 - garrison.tactic));
-    // 对标 legacy civics.js L1633: deathCap += wounded
     const woundedInRaid = garrison.raid > garrison.workers - garrison.crew - garrison.wounded
       ? garrison.raid - (garrison.workers - garrison.crew - garrison.wounded)
       : 0;
     deathCap += woundedInRaid;
     if (deathCap < 1) deathCap = 1;
     if (deathCap > garrison.raid) deathCap = garrison.raid;
-    // rage 行星特性：额外死亡上限 +1
-    // 对标 legacy civics.js L1635: deathCap += rage.vars()[2]
     if (hasPlanetTrait(state, 'rage')) {
       deathCap += rageVars()[2];
     }
@@ -432,7 +416,6 @@ export function warCampaign(state: GameState, govIndex: number): WarResult {
     );
 
     // 战利品
-    // 对标 legacy civics.js L2041-2111 lootModify / looters()
     // looters = min(garrison.raid, cap_per_tactic)
     // loot = base * Math.log(looters+1) * tactic_mult * gov.eco/100
     const looterCaps = [5, 10, 25, 50, 999];
@@ -454,7 +437,6 @@ export function warCampaign(state: GameState, govIndex: number): WarResult {
     const moneyBase = 100 + Math.floor(Math.random() * 276);
     loot['Money'] = applyLootModify(moneyBase);
 
-    // 资源列表对标 legacy L1701-1715（基础 Phase 1：非 truepath，非特殊种族）
     const basic = ['Food', 'Lumber', 'Stone'];
     const common = ['Copper', 'Iron', 'Aluminium', 'Coal'];
     const rare = ['Cement', 'Steel'];

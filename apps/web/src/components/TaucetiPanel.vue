@@ -10,6 +10,9 @@ import {
   getTaucetiRepositoryResources,
   getTaucetiRepositoryStorageBonus,
   getTaucetiFactoryLinesPerBuilding,
+  getTaucetiHousingCitizens,
+  getTaucetiCasinoCitizens,
+  getWomlingTechThreshold,
   TAUCETI_REPOSITORY_CONTAINER_CAPACITY,
   resolveTaucetiSupport,
   type TaucetiStructureDefinition,
@@ -83,6 +86,42 @@ function fuel(building: TaucetiStructureDefinition) {
 
 function cost(id: string): Record<string, number> {
   return game.getTaucetiBuildCost(id) ?? {}
+}
+
+function effectText(building: TaucetiStructureDefinition): string {
+  return building.effectFor ? building.effectFor(game.state) : building.effect
+}
+
+function housingCitizens(): number {
+  return getTaucetiHousingCitizens(game.state)
+}
+
+function housingPopulation(): number {
+  return count('tau_housing') * housingCitizens()
+}
+
+function casinoCitizens(): number {
+  return getTaucetiCasinoCitizens(game.state)
+}
+
+function casinoActive(): number {
+  return activeConsumers.value['tauceti_casino'] ?? 0
+}
+
+function labScientists(): number {
+  return Number((structure('womling_lab') as { scientist?: number } | undefined)?.scientist ?? 0)
+}
+
+function labProgress(): number {
+  return Number((structure('womling_lab') as { tech?: number } | undefined)?.tech ?? 0)
+}
+
+function labThreshold(): number {
+  return getWomlingTechThreshold(game.state)
+}
+
+function cloneCost(): Record<string, number> {
+  return game.getCloneCitizenCost()
 }
 
 function repositoryBonuses(): { id: string; name: string; amount: number }[] {
@@ -230,9 +269,18 @@ function missionDetail(id: 'home_mission' | 'dismantle' | 'excavate' | 'red_miss
           <span v-if="building.support?.amount === -1 && count(building.id) > 0" class="status">
             有效 {{ supportedOn(building.id) }}
           </span>
+          <span v-if="building.id === 'tau_housing' && count(building.id) > 0" class="status">
+            每座 {{ housingCitizens() }} 人口 · 合计 +{{ housingPopulation() }}
+          </span>
+          <span v-if="building.id === 'womling_lab' && count(building.id) > 0" class="status">
+            学者 {{ labScientists() }} · 钻研 {{ labProgress() }}/{{ labThreshold() }}
+          </span>
+          <span v-if="building.id === 'tauceti_casino' && count(building.id) > 0" class="status">
+            通电 {{ casinoActive() }}/{{ count(building.id) }} · 人口 +{{ casinoActive() * casinoCitizens() }}
+          </span>
         </div>
 
-        <p class="building-effect">{{ building.effect }}</p>
+        <p class="building-effect">{{ effectText(building) }}</p>
 
         <div v-if="building.id === 'repository'" class="repository-bonuses">
           <span v-for="bonus in repositoryBonuses()" :key="bonus.id" class="status">
@@ -240,6 +288,20 @@ function missionDetail(id: 'home_mission' | 'dismantle' | 'excavate' | 'red_miss
           </span>
           <span v-if="game.state.tech['isolation']" class="status">
             每座板条箱/集装箱 +{{ TAUCETI_REPOSITORY_CONTAINER_CAPACITY }}
+          </span>
+        </div>
+
+        <div v-if="building.id === 'cloning_facility'" class="cost-row">
+          <span
+            v-for="(amount, resource) in cloneCost()"
+            :key="`clone-${resource}`"
+            class="cost-item"
+            :class="{ lack: (game.state.resource[resource]?.amount ?? 0) < amount }"
+          >
+            {{ game.state.resource[resource]?.name ?? resource }} {{ formatNum(amount) }}
+          </span>
+          <span v-if="count(building.id) >= 0" class="status">
+            克隆需有 1 名人口空位
           </span>
         </div>
 
@@ -260,7 +322,16 @@ function missionDetail(id: 'home_mission' | 'dismantle' | 'excavate' | 'red_miss
             <span class="font-mono">ON {{ configuredOn(building.id) }}</span>
             <StepperButton label="+" title="启用一座" :disabled="configuredOn(building.id) >= count(building.id)" @click="adjustOn(building.id, 1)" />
           </div>
-          <button v-if="building.buildable !== false" class="btn primary" :disabled="!game.canBuildTaucetiStructure(building.id)" @click="game.buildTaucetiStructure(building.id)">
+          <button
+            v-if="building.id === 'cloning_facility'"
+            class="btn primary"
+            :disabled="!game.canCloneCitizen()"
+            @click="game.cloneCitizen()"
+          >
+            <AppIcon name="users" />
+            <span>克隆市民</span>
+          </button>
+          <button v-else-if="building.buildable !== false" class="btn primary" :disabled="!game.canBuildTaucetiStructure(building.id)" @click="game.buildTaucetiStructure(building.id)">
             <AppIcon name="hammer" />
             <span>{{ building.segmentCap && count(building.id) >= building.segmentCap ? '已完成' : building.segmentCap ? '建造一段' : '建造' }}</span>
           </button>

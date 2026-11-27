@@ -1,5 +1,5 @@
 import { global, tmp_vars, save, message_logs, message_filters, webWorker } from './vars.js';
-import { loc } from './locale.js';
+import { loc, locales } from './locale.js';
 import { setupStats, alevel } from './achieve.js';
 import { vBind, initMessageQueue, clearElement, flib, tagEvent, gameLoop, popover, clearPopper, powerGrid, easterEgg, trickOrTreat, drawIcon } from './functions.js';
 import { tradeRatio, atomic_mass, supplyValue, marketItem, containerItem, loadEjector, loadSupply, loadAlchemy, initResourceTabs, drawResourceTab, tradeSummery } from './resources.js';
@@ -55,6 +55,63 @@ export function mainVue(){
                 const minute = date.getMinutes().toFixed(0).padStart(2, '0');
                 downloadToFile(window.exportGame(), `evolve-${year}-${month}-${day}-${hour}-${minute}.txt`, 'text/plain');
             },
+            importStringFile(){ 
+                let file = document.getElementById("stringPackFile").files[0];
+                if (file) {
+                    let reader = new FileReader();
+                    let fileName = document.getElementById("stringPackFile").files[0].name;
+                    reader.readAsText(file, "UTF-8");
+                    reader.onload = function (evt) {
+                        try {
+                            JSON.parse(evt.target.result);
+                        }
+                        catch {
+                            global.settings.sPackMsg = loc(`string_pack_error`,[fileName]);
+                            return;
+                        }
+                       
+                        global.settings.sPackMsg = loc(`string_pack_using`,[fileName]);
+                        save.setItem('string_pack_name',fileName); save.setItem('string_pack',LZString.compressToUTF16(evt.target.result));
+                        if (global.settings.sPackOn){
+                            global.queue.rename = true;
+                            save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+                            if (webWorker.w){
+                                webWorker.w.terminate();
+                            }
+                            window.location.reload();
+                        }
+                       
+                    }
+                    reader.onerror = function (evt) {
+                        console.error("error reading file");
+                    }
+                }
+            },
+            clearStringFile(){
+                if (save.getItem('string_pack')){
+                    global.settings.sPackMsg = loc(`string_pack_none`);
+                    save.removeItem('string_pack_name');
+                    save.removeItem('string_pack');
+                    if (global.settings.sPackOn){
+                        global.queue.rename = true;
+                        save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+                        if (webWorker.w){
+                            webWorker.w.terminate();
+                        }
+                        window.location.reload();
+                    }
+                }
+            },
+            stringPackOn(){
+                if (save.getItem('string_pack')){
+                    global.queue.rename = true;
+                    save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+                    if (webWorker.w){
+                        webWorker.w.terminate();
+                    }
+                    window.location.reload();
+                }
+            },
             restoreGame(){
                 let restore_data = save.getItem('evolveBak') || false;
                 this.$buefy.dialog.confirm({
@@ -68,6 +125,15 @@ export function mainVue(){
                         }
                     }
                 });
+            },
+            lChange(locale){
+                global.settings.locale = locale;
+                global.queue.rename = true;
+                save.setItem('evolved',LZString.compressToUTF16(JSON.stringify(global)));
+                if (webWorker.w){
+                    webWorker.w.terminate();
+                }
+                window.location.reload();
             },
             setTheme(theme){
                 global.settings.theme = theme;
@@ -132,6 +198,9 @@ export function mainVue(){
             label(lbl){
                 return tabLabel(lbl);
             },
+            sPack(){
+                return global.settings.sPackMsg;
+            },
             notation(n){
                 switch (n){
                     case 'si':
@@ -156,6 +225,16 @@ export function mainVue(){
             }
         );
     });
+
+    let example = `<div class="example">{
+  "year": "Galactic Standard Year",
+  "resource_Food_name": "Nom Noms"
+}</div>`;
+
+    popover(`stringPack`, function(){
+            return loc(`string_example`,[example]);
+        }
+    );
 }
 
 function tabLabel(lbl){
@@ -841,7 +920,7 @@ export function index(){
                 </span>
             </span>
         </span>
-        <span class="version"><a target="_blank"></a></span>
+        <span class="version" id="versionLog"><a href="wiki.html#changelog" target="_blank"></a></span>
     </div>`);
 
     let main = $(`<div id="main" class="main"></div>`);
@@ -1204,6 +1283,18 @@ export function index(){
         hideTreat = `<b-dropdown-item>${trick}</b-dropdown-item>`;
     }
 
+    let localelist = '';
+    let current_locale = '';
+    if (Object.keys(locales).length > 1){
+        Object.keys(locales).forEach(function (locale){
+          let selected = global.settings.locale;
+            if (selected === locale) {
+              current_locale = locales[locale];
+            }
+            localelist = localelist + `<b-dropdown-item v-on:click="lChange('${locale}')">${locales[locale]}</b-dropdown-item>`;
+        });
+    }
+
     // Settings Tab
     let settings = $(`<b-tab-item id="settings" class="settings sticky">
         <template slot="header">
@@ -1253,6 +1344,15 @@ export function index(){
             </b-dropdown>
         </div>
         <div id="localization" class="localization">
+            <span>{{ 'locale' | label }} </span>
+            <b-dropdown hoverable>
+                <button class="button is-primary" slot="trigger">
+                    <span>${current_locale}</span>
+                    <i class="fas fa-sort-down"></i>
+                </button>
+                ${localelist}
+            </b-dropdown>
+
             <span>{{ 'font' | label }} </span>
             <b-dropdown hoverable>
                 <button class="button is-primary" slot="trigger">
@@ -1309,6 +1409,7 @@ export function index(){
         <b-switch class="setting" v-model="s.qKey"><span class="settings6" aria-label="${loc('settings6')}">{{ 'q_key' | label }}</span></b-switch>
         <b-switch class="setting" v-model="s.qAny"><span class="settings7" aria-label="${loc('settings7')}">{{ 'q_any' | label }}</span></b-switch>
         <b-switch class="setting" v-model="s.qAny_res"><span class="settings14" aria-label="${loc('settings14')}">{{ 'q_any_res' | label }}</span></b-switch>
+        <b-switch class="setting" v-model="s.sPackOn" @input="stringPackOn"><span class="settings13" aria-label="${loc('settings13')}">{{ 's_pack_on' | label }}</span></b-switch>
         <b-switch class="setting" v-model="s.expose"><span class="settings8" aria-label="${loc('settings8')}">{{ 'expose' | label }}</span></b-switch>
         <b-switch class="setting" v-model="s.tabLoad" @input="toggleTabLoad"><span class="settings11" aria-label="${loc('settings11')}">{{ 'tabLoad' | label }}</span></b-switch>
         <b-switch class="setting" v-model="s.boring"><span class="settings10" aria-label="${loc('settings10')}">{{ 'boring' | label }}</span></b-switch>
@@ -1329,6 +1430,14 @@ export function index(){
             <div class="keyMap"><span>${loc('tech_arpa')}</span> <b-input v-model="s.keyMap.showGenetics" id="showGeneticsKey"></b-input></div>
             <div class="keyMap"><span>${loc('tab_stats')}</span> <b-input v-model="s.keyMap.showAchieve" id="showAchieveKey"></b-input></div>
             <div class="keyMap"><span>${loc('tab_settings')}</span> <b-input v-model="s.keyMap.settings" id="settingshKey"></b-input></div>
+        </div>
+        <div class="stringPack setting">
+            <button id="stringPack" class="button" @click="importStringFile">{{ 'load_string_pack' | label }}</button>
+            <input type="file" class="fileImport" id="stringPackFile" accept="text/plain, application/json">
+            <button class="button right" @click="clearStringFile">{{ 'clear_string_pack' | label }}</button>
+        </div>
+        <div class="stringPack setting">
+            <span>{{  | sPack}}</span>
         </div>
         <div class="importExport">
             <b-field label="${loc('import_export')}">
@@ -1379,6 +1488,17 @@ export function index(){
                     by
                     <span class="has-text-success">Demagorddon</span>
                 </h1>
+            </span>
+            <span class="right">
+                <h2 class="is-sr-only">External Links</h2>
+                <ul class="external-links">
+                    <li><a href="wiki.html" target="_blank">Wiki</a></li>
+                    <li><a href="https://www.reddit.com/r/EvolveIdle/" target="_blank">Reddit</a></li>
+                    <li><a href="https://discord.gg/dcwdQEr" target="_blank">Discord</a></li>
+                    <li><a href="https://github.com/pmotschmann/Evolve" target="_blank">GitHub</a></li>
+                    <li><a href="https://www.patreon.com/demagorddon" target="_blank">Patreon</a></li>
+                    <li><a href="https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=PTRJZBW9J662C&currency_code=USD&source=url" target="_blank">Donate</a></li>
+                </ul>
             </span>
         </div>
     `);

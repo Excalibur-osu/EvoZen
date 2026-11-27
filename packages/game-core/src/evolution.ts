@@ -150,7 +150,6 @@ export const EVO_UPGRADES: EvoUpgrade[] = [
     name: '细胞膜',
     desc: '建造更多细胞膜，扩展 RNA 储量。',
     rnaCost: (count) => count * 2 + 2,   // evolveCosts('membrane', 2, 2, offset)
-    // legacy L61-63: effect = mito ? mito.count*5+5 : 5  ← 每次购买的固定增量
     effectText: (_count, ctx) => {
       const mitoCount = ctx?.['mitochondria'] ?? 0;
       const gain = mitoCount > 0 ? mitoCount * 5 + 5 : 5;
@@ -166,13 +165,11 @@ export const EVO_UPGRADES: EvoUpgrade[] = [
     desc: '进化出更多细胞器，自动产生 RNA。',
     rnaCost: (count) => count * 8 + 12,
     dnaCost: (count) => count * 4 + 4,
-    // legacy L84-88: 每个细胞器每秒产生 1 RNA（固定值，与已购数无关）
     effectText: (_count) => '每秒自动产生 1 RNA（购买后生效）。',
     isAvailable: (evo) => 'organelles' in evo,
   },
 
   // nucleus: RNA×(38 + count×mult) + DNA×(18 + count×mult)
-  // legacy L104-105: evo >= 4 时 RNA 乘数 32→16, DNA 乘数 16→12
   {
     id: 'nucleus',
     name: '细胞核',
@@ -190,7 +187,6 @@ export const EVO_UPGRADES: EvoUpgrade[] = [
     desc: '进化出完整的真核细胞，扩展 DNA 储量。',
     rnaCost: (count) => count * 20 + 20,
     dnaCost: (count) => count * 12 + 40,
-    // legacy L129-130: effect = mito ? mito.count*10+10 : 10  ← 每次购买的固定增量
     effectText: (_count, ctx) => {
       const mitoCount = ctx?.['mitochondria'] ?? 0;
       const gain = mitoCount > 0 ? mitoCount * 10 + 10 : 10;
@@ -220,7 +216,6 @@ export const EVO_UPGRADES: EvoUpgrade[] = [
 // ============================================================
 
 export const EVO_STEPS: EvoStep[] = [
-  // legacy L159-178: sexual_reproduction, reqs:{evo:1}, grant:[evo,2], cost DNA 150
   {
     id: 'sexual_reproduction',
     name: '有性生殖',
@@ -231,7 +226,6 @@ export const EVO_STEPS: EvoStep[] = [
     effectText: '进化速率大幅提升，解锁多细胞生物路径。',
   },
 
-  // legacy L179-198: phagocytosis, reqs:{evo:2}, grant:[evo,3], cost DNA 175
   // EvoZen 只走动物路线，故 phagocytosis = 唯一选择
   {
     id: 'phagocytosis',
@@ -296,7 +290,6 @@ export const EVO_STEPS: EvoStep[] = [
     effectText: '完成合成体进化，解锁合成体种族选择。',
   },
 
-  // legacy L282-300: multicellular, reqs:{evo:3}, grant:[evo,4], cost DNA 200
   {
     id: 'multicellular',
     name: '多细胞生物',
@@ -307,7 +300,6 @@ export const EVO_STEPS: EvoStep[] = [
     effectText: '细胞分化，解锁更复杂的生命结构。',
   },
 
-  // legacy L342-369: bilateral_symmetry, reqs:{evo:4,evo_animal:1}, grant:[evo,5], cost DNA 230
   // unlocks insectoid / mammal / eggshell / biome-gated animal-adjacent branches
   {
     id: 'bilateral_symmetry',
@@ -382,7 +374,6 @@ export const EVO_STEPS: EvoStep[] = [
     effectText: '完成昆虫类进化，解锁昆虫类种族选择。',
   },
 
-  // legacy L422-446: mammals, reqs:{evo:5,evo_mammals:1}, grant:[evo,6], cost DNA 245
   // grants: evo_humanoid/evo_giant/evo_small/evo_animalism/evo_demonic/evo_angelic
   {
     id: 'mammals',
@@ -403,7 +394,6 @@ export const EVO_STEPS: EvoStep[] = [
     effectText: '解锁人形化、巨型化、小型化等进化方向。',
   },
 
-  // legacy L448-468: humanoid, reqs:{evo:6,evo_humanoid:1}, grant:[evo,7], cost DNA 260
   // EvoZen 只走 humanoid 路线，故此为唯一可选项
   {
     id: 'humanoid',
@@ -650,7 +640,6 @@ export const EVO_STEPS: EvoStep[] = [
 
 // ============================================================
 // 种族选择（evo=7, final=100）
-// legacy L5136-5212: raceList → 每个种族需要 evo_xxx >= 2
 // ============================================================
 
 export const EVO_RACES: EvoRace[] = EVO_RACE_IDS.map((raceId) => raceToEvoRace(RACES[raceId]));
@@ -698,7 +687,6 @@ function featLevel(state: GameState, id: string): number {
 
 // ============================================================
 // 进化 Tick（在 species === 'protoplasm' 时调用）
-// 对标 legacy/src/main.js L1216-1282
 // ============================================================
 
 /**
@@ -715,7 +703,6 @@ export function evolutionTick(state: GameState, timeMul: number): boolean {
   if (!rna) return false;
 
   // Master / Grandmaster perks preload evolution progress at the start of a new run.
-  // legacy/src/main.js L773-816
   const masterRank = Math.min(
     featLevel(state, 'master'),
     getAchievementLevel(state, 'ascended')
@@ -768,7 +755,6 @@ export function evolutionTick(state: GameState, timeMul: number): boolean {
 
   // ----------------------------------------------------------
   // 1. nucleus 自动将 RNA → DNA
-  //    legacy main.js L1220-1231:
   //    increment = nucleus.count
   //    while (RNA.amount < increment * 2) increment--
   //    DNA += increment * time_multiplier
@@ -782,7 +768,6 @@ export function evolutionTick(state: GameState, timeMul: number): boolean {
       if (increment <= 0) break;
     }
     if (increment > 0) {
-      // evo >= 5 时 DNA 产出翻倍（legacy L1227-1228），EvoZen Phase1 保留接口
       const dnaIncrement =
         techLevel(state, 'evo') >= 5 ? increment * 2 : increment;
       dna.amount = Math.min(dna.max, dna.amount + dnaIncrement * timeMul);
@@ -792,7 +777,6 @@ export function evolutionTick(state: GameState, timeMul: number): boolean {
 
   // ----------------------------------------------------------
   // 2. organelles 自动产出 RNA
-  //    legacy main.js L1233-1238:
   //    rna_multiplier = 1 (evo >= 2 则 +1)
   //    RNA += organelles.count * rna_multiplier * time_multiplier
   // ----------------------------------------------------------
@@ -807,7 +791,6 @@ export function evolutionTick(state: GameState, timeMul: number): boolean {
 
   // ----------------------------------------------------------
   // 3. 解锁触发（有序检查，每次只触发一个）
-  //    legacy main.js L1249-1281
   // ----------------------------------------------------------
   if (rna.amount >= 2 && !evoHas(state, 'dna')) {
     // DNA 解锁显示
@@ -899,14 +882,12 @@ export function purchaseEvoUpgrade(
   switch (upgradeId) {
     case 'membrane': {
       // RNA 上限 +5 (有线粒体时 +5×mito_count+5)
-      // legacy L62-68: effect = mitochondria ? mito.count*5+5 : 5
       const gain = mitoCount > 0 ? mitoCount * 5 + 5 : 5;
       newState.resource['RNA'].max += gain;
       break;
     }
     case 'eukaryotic_cell': {
       // DNA 上限 +10 (有线粒体时 +10×mito_count+10)
-      // legacy L129-135: effect = mito ? mito.count*10+10 : 10
       if (newState.resource['DNA']) {
         const gain = mitoCount > 0 ? mitoCount * 10 + 10 : 10;
         newState.resource['DNA'].max += gain;
@@ -963,7 +944,6 @@ export function advanceEvoStep(
   step.apply?.(newState);
 
   // 更新 evolution.final（用于 UI 状态判断）
-  // legacy L172/193/295/356/441/462: 各步骤设置 final 值
   const finalMap: Record<string, number> = {
     sexual_reproduction: 20,
     phagocytosis: 40,
@@ -1005,7 +985,6 @@ export function advanceEvoStep(
 
 // ============================================================
 // 选择种族 → 触发 sentience（进入文明）
-// 对标 legacy/src/actions.js L5195-5212 action() + sentience()
 // ============================================================
 
 /**
@@ -1044,11 +1023,9 @@ export function evolveSentience(
   newState.resource['RNA'].amount -= raceDef.rnaCost;
   newState.resource['DNA'].amount -= raceDef.dnaCost;
 
-  // 隐藏 RNA/DNA — legacy sentience() L8354-8359
   if (newState.resource['RNA']) newState.resource['RNA'].display = false;
   if (newState.resource['DNA']) newState.resource['DNA'].display = false;
 
-  // 清理 evolution 和 evo_xxx tech — legacy sentience() L8426-8432
   newState.evolution = {};
   const techKeys = Object.keys(newState.tech);
   for (const k of techKeys) {

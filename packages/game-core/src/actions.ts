@@ -289,7 +289,6 @@ export function buildSpaceStructure(state: GameState, structureId: string): Game
     }
     next.settings.showIndustry = true;
   }
-  // 对标 legacy/src/space.js L2197-2198：建造首座 space_station 时 asteroid 推进到 3
   if (structureId === 'space_station') {
     if ((next.tech['asteroid'] ?? 0) < 3) {
       next.tech['asteroid'] = 3;
@@ -733,11 +732,9 @@ export function researchTech(state: GameState, techId: string): GameState | null
       ensureSpaceStructure(next, 'ziggurat');
       break;
     case 'study':
-      // legacy tech.js L8479: global.tech['ancient_study'] = 1;
       next.tech['ancient_study'] = 1;
       break;
     case 'fanaticism':
-      // legacy tech.js L8392: choosing this branch also seeds the fanaticism tech line.
       next.tech['fanaticism'] = Math.max(next.tech['fanaticism'] ?? 0, 1);
       if (next.race.gods === next.race.species) {
         unlockAchievement(next, 'second_evolution');
@@ -745,7 +742,6 @@ export function researchTech(state: GameState, techId: string): GameState | null
       applyFanaticism(next, next.race.gods);
       break;
     case 'alt_fanaticism':
-      // legacy tech.js L8420: alt branch grants fanaticism directly and advances theology when needed.
       if ((next.tech['theology'] ?? 0) === 2) {
         next.tech['theology'] = 3;
       }
@@ -755,17 +751,14 @@ export function researchTech(state: GameState, techId: string): GameState | null
       applyFanaticism(next, next.race.gods);
       break;
     case 'anthropology':
-      // legacy tech.js L8686: choosing this branch also seeds the anthropology tech line.
       next.tech['anthropology'] = Math.max(next.tech['anthropology'] ?? 0, 1);
       break;
     case 'alt_anthropology':
-      // legacy tech.js L8711: alt branch grants anthropology directly and advances theology when needed.
       if ((next.tech['theology'] ?? 0) === 2) {
         next.tech['theology'] = 3;
       }
       break;
     case 'deify':
-      // legacy tech.js L8547: deify seeds the ancient_deify branch.
       next.tech['ancient_deify'] = Math.max(next.tech['ancient_deify'] ?? 0, 1);
       applyFanaticism(next, next.race.old_gods);
       break;
@@ -778,8 +771,30 @@ export function researchTech(state: GameState, techId: string): GameState | null
       }
       break;
     case 'isolation_protocol':
-      // legacy tech.js L13764: selecting isolation writes the branch key used by Tau Ceti follow-up techs.
       next.tech['isolation'] = Math.max(next.tech['isolation'] ?? 0, 1);
+      next.tauceti['tau_housing'] ??= { count: 0 };
+      break;
+    case 'vaccine_campaign':
+      next.race['vax'] = 0;
+      break;
+    case 'vax_strat1':
+      next.tech['vax_p'] = 1;
+      break;
+    case 'vax_strat2':
+      next.tech['vax_f'] = 1;
+      break;
+    case 'vax_strat3':
+      next.tech['vax_s'] = 1;
+      break;
+    case 'vax_strat4':
+      next.tech['vax_c'] = 1;
+      break;
+    case 'cloning':
+      next.tauceti['cloning_facility'] ??= { count: 0, on: 0 };
+      break;
+    case 'womling_lab':
+      next.tauceti['womling_lab'] ??= { count: 0, on: 0, scientist: 0, tech: 0 };
+      next.tech['womling_tech'] = next.tech['womling_tech'] ?? 0;
       break;
     case 'womling_unlock':
       next.tauceti['orbital_platform'] ??= { count: 0, on: 0, support: 0, s_max: 0 };
@@ -810,18 +825,15 @@ export function researchTech(state: GameState, techId: string): GameState | null
       delete next.space['storehouse'].on;
       break;
     case 'focus_cure':
-      // legacy tech.js L13787: focus cure advances disease and seeds the cure research branch.
       next.tech['focus_cure'] = Math.max(next.tech['focus_cure'] ?? 0, 1);
       break;
     case 'matter_replicator':
-      // legacy tech.js L4872: standard replicator starts by copying Stone.
       next.race['replicator'] = { res: 'Stone', pow: 1 };
       if (next.race.universe === 'antimatter' && next.race['amexplode']) {
         unlockFeat(next, 'annihilation');
       }
       break;
     case 'replicator_tp':
-      // legacy tech.js L14349: lone-survivor truepath replicator starts on Unobtainium.
       next.race['replicator'] = { res: 'Unobtainium', pow: 1 };
       break;
     case 'terraforming':

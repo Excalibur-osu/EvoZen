@@ -61,9 +61,6 @@ function getSpireLevel(state: GameState): number {
   return spire?.['level'] ?? spire?.['count'] ?? 0;
 }
 
-// ============================================================
-// resetCommon：重置城市/科技/状态（对标 resets.js L1264-1287）
-// ============================================================
 
 interface ResetCommonArgs {
   orbit: number;
@@ -204,9 +201,6 @@ function getSludgeDarkMultiplier(state: GameState): number {
   return rank > 0 ? 1 + rank * 0.03 : 1;
 }
 
-// ============================================================
-// 声望计算（对标 legacy/src/functions.js L1493-1755）
-// ============================================================
 
 /** 各转生类型的基础参数常量（对标 getResetConstants L1493-1572）*/
 interface ResetConstants {
@@ -319,8 +313,6 @@ export function calcPrestigeGains(state: GameState, type: ResetType): PrestigeGa
 
   const speciesResource = state.resource[state.race.species] as { amount?: number } | undefined;
   const isHighPop = Boolean(state.race['high_pop']);
-  // high_pop.vars()[0] 在 rank=1 时 = 4（legacy races.js L723）
-  // 严格实现需读取种族 trait rank，此处简化取 rank=1 默认值
   const HIGH_POP_DIVISOR = 4;
   let pop = speciesResource?.amount ?? 0;
   if (isHighPop) {
@@ -350,8 +342,6 @@ export function calcPrestigeGains(state: GameState, type: ResetType): PrestigeGa
     new_plasmid += 800;
   }
 
-  // challenge_multiplier：对标 legacy functions.js challenge_multiplier() L1442-1490
-  // 包括：宇宙类型加成 + truepath加成 + alevel 挑战等级加成（后者最重要，最高 45% 加成）
   const universe = state.race.universe ?? 'standard';
   const aLvl = getAscendLevel(state);
   let cm = 1;
@@ -367,7 +357,6 @@ export function calcPrestigeGains(state: GameState, type: ResetType): PrestigeGa
     }
   }
   if (state.race['truepath'])    cm *= 1.1;
-  // alevel 挑战等级加成（对标 L1479-1490）
   switch (aLvl) {
     case 2: cm *= 1.05; break;
     case 3: cm *= 1.12; break;
@@ -377,7 +366,6 @@ export function calcPrestigeGains(state: GameState, type: ResetType): PrestigeGa
   }
   new_plasmid = Math.round(new_plasmid * cm);
 
-  // Plasmid 上限软压缩（对标 L1648-1653）
   const adjustedCap = Math.floor(plasmid_cap * (1 + (aLvl - (state.race['truepath'] ? 0 : 1)) / 8));
   if (new_plasmid > adjustedCap) {
     const overflow = new_plasmid - adjustedCap;
@@ -385,7 +373,6 @@ export function calcPrestigeGains(state: GameState, type: ResetType): PrestigeGa
   }
   gains.plasmid = new_plasmid;
 
-  // --- Phage 计算（对标 L1658）---
   if (gains.plasmid > 0 && phage_mult > 0) {
     gains.phage = Math.round(
       Math.floor(Math.log2(gains.plasmid) * Math.E * phage_mult) * cm
@@ -423,8 +410,6 @@ export function calcPrestigeGains(state: GameState, type: ResetType): PrestigeGa
       if (spire > 100) artifact++;
       gains.artifact = artifact;
     } else if (type === 'apotheosis') {
-      // 神化：固定 Plasmid = (256>>4)^4 - 65535 = 1，Supercoiled = alevel^(2 or 3)
-      // 对标 legacy L1726: (256>>4)^4 - 65535 = 16^4 - 65535 = 65536 - 65535 = 1
       gains.plasmid = 1;
       if (universe === 'micro') {
         gains.supercoiled = pr_gain ** 2;
@@ -901,7 +886,6 @@ export function canReset(state: GameState, type: ResetType): boolean {
     case 'blackhole':
       return Boolean(state.tech['blackhole'] && (state.tech['blackhole'] as number) >= 5);
     case 'vacuum':
-      // legacy vacuumCollapse L432: tech.syphon >= 80（60 是 effect 显示倒计时阈值，80 才触发）
       return Boolean(state.tech['syphon'] && (state.tech['syphon'] as number) >= 80)
         && state.race.universe === 'magic';
     case 'ascend':
@@ -925,7 +909,6 @@ export function canReset(state: GameState, type: ResetType): boolean {
     case 'matrix':
       return Boolean(state.tech['matrix'] && (state.tech['matrix'] as number) >= 3);
     case 'retire':
-      // legacy truepath.js L3924: 触发条件 m_brain 完成 + m_ignite >= 2
       return Boolean(state.tech['m_brain']) &&
         Boolean(state.tech['m_ignite'] && (state.tech['m_ignite'] as number) >= 2);
     case 'eden':

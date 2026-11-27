@@ -39,9 +39,6 @@ export interface AchievementRecord {
   mg?: number; // magic
 }
 
-// ============================================================
-// 完整成就清单 — 对标 legacy achieve_list L10-49
-// ============================================================
 
 export const ACHIEVE_LIST: Record<AchievementCategory, string[]> = {
   misc: [
@@ -225,7 +222,6 @@ export const ACHIEVEMENTS: Record<string, AchievementDefinition> = (() => {
 
 // ============================================================
 // Feats（功绩）— 一次性达成的特殊成就
-// 对标 legacy achieve.js feats 对象 L70-286
 // ============================================================
 
 export interface FeatDefinition {

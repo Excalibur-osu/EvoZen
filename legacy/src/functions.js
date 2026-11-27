@@ -657,9 +657,10 @@ export function decodeStructId(id){
 
 const tagDebug = false;
 export function tagEvent(event, data){
-    void event;
-    void data;
-    void tagDebug;
+    try {
+        data['debug_mode'] = tagDebug;
+        gtag('event', event, data);
+    } catch (err){}
 }
 
 export function resetResBuffer(){

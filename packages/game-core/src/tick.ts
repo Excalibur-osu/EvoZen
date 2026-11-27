@@ -79,7 +79,8 @@ import {
 import { fortressTick, portalProductionTick } from './portal';
 import { mechBuildTick, mechStationPatrolTick } from './mech';
 import { syndicateTick, siegeTick } from './syndicate';
-import { maybeGenerateServants, womlingTick } from './womling';
+import { maybeGenerateServants, womlingDailyTick, womlingTick } from './womling';
+import { tickPlagueProgression } from './plague';
 import { checkAchievements } from './achievement-triggers';
 import {
   advanceBanquetStrength,
@@ -518,7 +519,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   // ============================================================
   // 0b. 铀灰副产品（Uranium Ash from Coal Power）
   // ============================================================
-  // 对标 legacy/src/main.js L1916-1930:
   // 触发条件：uranium >= 3 且有激活的燃煤发电站
   // ash = p_on['coal_power'] * 0.35 / 65 * (geology['Uranium']+1)
   // modRes('Uranium', ash * time_multiplier)
@@ -536,9 +536,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   }
   captureDeltaSection('电力副产物');
 
-  // 太空支援池解算（当前仅 moon 池）。
-  // 对标 legacy/src/main.js L2256-2381 的 "Moon Bases, Spaceports, Etc" 块：
-  // 在电力分配之后，燃料预扣 + 支援分配 → 得到 support_on 与燃料 delta。
   const spaceSupport = resolveSpaceSupport(state, poweredOn);
   // fuelDrain 是 pre-TIME_MULTIPLIER 的"每 tick 总量"，与 power 的 fuelDeltas 语义一致；
   // tick.ts 在后面对所有 deltas 统一乘 TIME_MULTIPLIER。
@@ -604,7 +601,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   }
   captureDeltaSection('星际采矿机器人');
 
-  // 月球采矿产出（对标 legacy prod.js L62-92 + main.js L6796-6884）：
   // - iridium_mine: 每座获得支援的建筑产出 0.035 Iridium/tick
   // - helium_mine: 每座获得支援的建筑产出 0.18 Helium_3/tick
   // EvoZen 当前不施加 geology / govRelationFactor / hunger 修饰；后续 sprint 再补。
@@ -631,9 +627,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
     ?? (state.space['red_factory'] as { count?: number } | undefined)?.count
     ?? 0;
 
-  // 火星地表产出（对标 legacy prod.js L93-122 + main.js L6481-6498）：
-  //   red_mine 每座获得支援的建筑按 colonist.workers 缩放：
-  //   support_on['red_mine'] * colonist.workers * (0.25 Copper + 0.02 Titanium)
   const redMineSupported = spaceSupport.supportOn['red_mine'] ?? 0;
   if (redMineSupported > 0 && effectiveColonistWorkers > 0) {
     deltas['Copper'] =
@@ -646,13 +639,13 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   // ============================================================
   // 0. 士气 & 全局乘数
   // ============================================================
-  // 对标 legacy/src/main.js L1286-3290:
   // morale 决定 global_multiplier，影响所有工人产出
-  // 计算所有通电的赌场（包括 city.casino 和 space.spc_casino）
+  // 计算所有通电的赌场（city.casino / space.spc_casino / tauceti.tauceti_casino）
   const cityCasinoOn = poweredOn['casino'] ?? 0;
   const spcCasinoOn = (state.space['spc_casino'] as { on?: number } | undefined)?.on ?? 0;
+  const tauCasinoOn = poweredOn['tauceti_casino'] ?? 0;
   const moraleResult = calculateMorale(state, {
-    activeCasinos: cityCasinoOn + spcCasinoOn,
+    activeCasinos: cityCasinoOn + spcCasinoOn + tauCasinoOn,
     supportedVrCenters: vrCenterSupported,
   });
   const prodMult = moraleResult.globalMultiplier;
@@ -660,7 +653,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   // ============================================================
   // 0b. 饥饿乘数（hunger multiplier）
   // ============================================================
-  // 对标 legacy main.js L4022-4025:
   // hunger = fed ? 1 : 0.5
   // if angry && !fed: hunger = 0.25
   // 应用于所有非食物的工人产出（不含税收）。
@@ -673,19 +665,14 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   // ============================================================
   // 0c. 占领 / 世界统一 全局乘数
   // ============================================================
-  // 对标 legacy main.js L942-972：
   //   - world_control（unification）解锁：global_multiplier *= 1 + (25 / 100)
   //     federation 政体时改为 govEffect.federation()[2]，其余固定 +25%
   //   - 否则：每个被 occ/anx/buy 的外邦政府 += 5%（federation: 5 + govEffect.federation()[0]）
   let occupyUnifyMult = 1;
   if ((state.tech['world_control'] ?? 0) >= 1) {
-    // Unification 科技解锁：固定 +25% 全局产出，federation 时用 govEffect
-    // 对标 legacy main.js L948-960
     const unifyBonus = state.civic?.govern?.type === 'federation' ? 30 : 25;
     occupyUnifyMult = 1 + (unifyBonus / 100);
   } else {
-    // 占领/兼并/购买外邦政府时的产出加成
-    // 对标 legacy main.js L963-972
     const foreign = state.civic?.foreign as
       | Record<string, { occ?: boolean; anx?: boolean; buy?: boolean }>
       | undefined;
@@ -703,8 +690,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
       }
     }
   }
-  // 将占领/统一乘数应用到全局产出乘数
-  // 对标 legacy main.js L960 / L971：global_multiplier *= 1 + (bonus/100)
   effectiveProdMult *= occupyUnifyMult;
 
   // ============================================================
@@ -716,9 +701,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   let hunterRate = 0.5;
   if (techLevel('military') >= 1) hunterRate += 0.1;
   const hunterFood = hunters * hunterRate;
-  // 猎人副产品：毛皮 — 原版 main.js L4036-4058
-  // furs = hunters * weaponTechModifer() / 20
-  // weaponTechModifer() = military tech level，初始=1
   const militaryTech = techLevel('military') >= 1 ? techLevel('military') : 1;
   const hunterFurs = hunters * militaryTech / 20;
   // rage 行星特性：狩猎产出 ×1.02
@@ -729,7 +711,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
     biodomeFood += biodomeSupported * 2;
   }
 
-  // 农民产出 — 对标 legacy/src/jobs.js L797-822 farmerValue() 及 legacy/src/main.js L3567-3574
   const totalFarmers = workers('farmer');
   const farmsCount = structCount('farm');
 
@@ -758,16 +739,12 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
 
   const farmerFoodBase = farmers * getFarmerValue(true) + farmhands * getFarmerValue(false);
 
-  // 磨坊建筑加成（原版 main.js L3587-3591）
-  // agriculture >= 5 → 5%/座, 否则 3%/座（非电力化磨坊）
   const mills = structCount('mill');
   const millBonus = techLevel('agriculture') >= 5 ? 0.05 : 0.03;
   const millFoodMult = 1 + mills * millBonus;
   // trashed 行星特性：农业产出 ×0.75
   const farmPlanetMult = getFarmPlanetMultiplier(state);
 
-  // 食物消耗 — 原版 main.js L3711:
-  // consume = (pop + soldiers - (unemployed + hunters) * 0.5) * food_consume_mod
   const unemployed = workers('unemployed');
   const soldiers = state.civic.garrison?.workers ?? 0;
   const foodConsumption = pop + soldiers - (unemployed + hunters) * 0.5;
@@ -775,8 +752,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
     ?? structCount('tourist_center');
   const tourismFoodDemand = getTourismFoodDemand(touristCenters);
 
-  // 天气对农业的影响 — 原版 main.js L3532-3544
-  // temp=0(冷)+rain: ×0.7, temp=0(冷)+非rain: ×0.85, sunny: ×1.1
   let weatherFoodMult = 1;
   const cal = state.city.calendar;
   if (cal) {
@@ -895,16 +870,13 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   // ============================================================
   // 3. 木材 — 伐木工
   // ============================================================
-  // 原版 main.js L5540-5559:
   // lumber_base = workers * impact(1.0)
   // axe bonus: (axe > 1 ? (axe-1) * 0.35 : 0) + 1  ← 只有 axe level 2+ 才有
   // lumber_yard: +2%/座
   const lumberjacks = workers('lumberjack');
   const lumberBiomeMult = getLumberBiomeMultiplier(state);
-  // 石斧科技加成 — 原版 main.js L5559: axe > 1 才有加成
   const axeLevel = techLevel('axe');
   const axeMult = axeLevel > 1 ? 1 + (axeLevel - 1) * 0.35 : 1;
-  // 伐木场加成 +2%/座（原版 main.js L5575-5576）
   const lumberYards = structCount('lumber_yard');
   const sawmills = structCount('sawmill');
   const activeSawmills = poweredOn['sawmill'] ?? 0;
@@ -944,15 +916,12 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   // ============================================================
   // 4. 石头 — 石工
   // ============================================================
-  // 原版 main.js L5663-5677: impact = 1.0（不是 0.8）
   const quarryWorkers = workers('quarry_worker');
   const stoneBiomeMult = getStoneBiomeMultiplier(state);
-  // hammer 科技加成 — 原版 jobs.js L119: 每级 hammer +40%
   const hammerLevel = techLevel('hammer');
   const hammerMult = hammerLevel > 0 ? 1 + hammerLevel * 0.4 : 1;
   // 炸药科技加成 — 原版 main.js: explosives >= 2 时采石场/铝精炼基础产量 + (tech * 25%)
   const quarryExplosiveMult = explosiveLevel >= 2 ? 1 + explosiveLevel * 0.25 : 1;
-  // 采石场加成 +2%/座（原版 main.js L5744-5745）
   const quarries = structCount('rock_quarry');
   const activeQuarries = poweredOn['rock_quarry'] ?? 0;
   const stoneMult = 1 + quarries * 0.02;
@@ -986,7 +955,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   // ============================================================
   // 4.5 铝 — 采石副产物 (Aluminium)
   // ============================================================
-  // 原版 main.js L5834-5904: 采石产生的铝副产品
   const refineries = structCount('metal_refinery');
   if (refineries > 0) {
     const alumRatio = 0.08;
@@ -1022,9 +990,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   // ============================================================
   // 5. 铜 / 铁 — 矿工
   // ============================================================
-  // 原版 main.js L6117-6119: miner_base = workers * impact(1.0)
-  // 铜系数 main.js L6158: copper_mult = 1/7
-  // 铁系数 main.js L6225: iron_mult  = 1/4
   const actualMiners = workers('miner');
   const pickaxeLevel = techLevel('pickaxe');
   const minerToolMult = 1 + pickaxeLevel * 0.15;
@@ -1126,8 +1091,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   deltas['Coal'] = (deltas['Coal'] ?? 0) + coalMinerDelta;
   lastBreakdownSnapshot['Coal'] = deltas['Coal'];
 
-  // 铀 — 煤矿副产物
-  // 对标 legacy main.js L6595: uranium = coal_delta / 115
   if (techLevel('uranium') >= 1 && coalMinerDelta > 0) {
     let uraniumDelta = coalMinerDelta / 115;
     const geologyBonus = state.city.geology?.['Uranium'] ?? 0;
@@ -1188,7 +1151,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   // ============================================================
   // 8. 知识 — 日晷基础 + 教授 + 科学家
   // ============================================================
-  // 日晷基础产出 — 原版 main.js L4157:
   // let sundial_base = global.tech['primitive'] && global.tech['primitive'] >= 3 ? 1 : 0;
   // delta += sundial_base * global_multiplier;
   // 日晷产出独立于饥饿因子，研究日晷后即自动提供知识
@@ -1199,35 +1161,24 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   const professors = workers('professor');
   const scientists = workers('scientist');
   const libraries = structCount('library');
-  // 教授基础产出 — 原版 main.js L9313:
-  // professor.impact = 0.5 + (library_count * 0.01)
   const professorBase = professors * 0.5;
   const professorTraitBonus = professors * getProfessorTraitBonus(state);
   const professorLibraryBonus = professors * libraries * 0.01;
   const professorTempleMult = techLevel('anthropology') >= 3
     ? 1 + structCount('temple') * 0.05
     : 1;
-  // 神权政体惩罚——原版 main.js L4183-4184:
-  // if (govern.type === 'theocracy') professors_base *= 1 - (govEffect.theocracy()[1] / 100)
   const profGovMult = getKnowledgeMultiplier(state, 'professor');
   // 科学家产出 — impact = 1.0
   const activeWardenclyffes = poweredOn['wardenclyffe'] ?? 0;
   const wardenclyffeScientistMult = techLevel('science') >= 6 && activeWardenclyffes > 0
     ? 1 + professors * activeWardenclyffes * 0.01
     : 1;
-  // 卫星加成——原版 main.js L4197-4199:
-  // if (global.space['satellite']) scientist_base *= 1 + (satellite.count * 0.01)
   const satelliteScientistMult = getSatelliteScientistImpactMultiplier(state);
   // cataclysm 分支下，月球观测站还会放大科学家产出。
   const observatoryScientistMult = state.race['cataclysm'] && observatorySupported > 0
     ? 1 + observatorySupported * 0.25
     : 1;
-  // 神权政体惩罚——原版 main.js L4200-4201:
-  // if (govern.type === 'theocracy') scientist_base *= 1 - (govEffect.theocracy()[2] / 100)
   const sciGovMult = getKnowledgeMultiplier(state, 'scientist');
-  // 图书馆全局加成 — 原版 main.js L4261
-  // legacy: delta = (prof+sci)*hunger*global_mult + sundial*global_mult, 然后 delta *= library_mult
-  // library_mult 作用于**包含日晷的整体 delta**，不仅仅是 prof+sci
   const libraryMult = 1 + libraries * 0.05;
   // Trait: pompous (-prof), ritual:science, logical (citizen knowledge)
   const pompousProfessorMult = getPompousProfessorPenalty(state);
@@ -1282,7 +1233,19 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
     { label: '士气效率', multiplier: prodMult },
   ]);
 
-  const knowledgeBeforeLibraries = professorKnowledge + scientistKnowledge + sundialKnowledge + logicalKnowledge;
+  const womlingLab = state.tauceti['womling_lab'] as { scientist?: number } | undefined;
+  const womlingScientists = Math.max(0, Number(womlingLab?.scientist ?? 0));
+  const womlingKnowledgeBase = womlingScientists * (state.tech['womling_gene'] ? 10 : 8);
+  let womlingKnowledge = 0;
+  if (womlingKnowledgeBase > 0) {
+    addBreakdownEntry('Knowledge', 'Womling 学者基础产出', womlingKnowledgeBase, 'source', '知识生产');
+    womlingKnowledge = applyBreakdownFactors('Knowledge', '知识生产', womlingKnowledgeBase, [
+      { label: '士气效率', multiplier: prodMult },
+      { label: '饥饿修正', multiplier: hungerMult },
+    ]);
+  }
+
+  const knowledgeBeforeLibraries = professorKnowledge + scientistKnowledge + sundialKnowledge + logicalKnowledge + womlingKnowledge;
   deltas['Knowledge'] = applyBreakdownFactors('Knowledge', '知识生产', knowledgeBeforeLibraries, [
     { label: '图书馆建筑', multiplier: libraryMult },
   ]);
@@ -1306,7 +1269,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   // ============================================================
   // 9. 金币 — 税收 + 银行家
   // ============================================================
-  // 原版 main.js L7586-7626:
   // citizens = pop + soldiers - unemployed（简化：无士兵）
   // income_base = citizens * 0.4（非 truepath）
   // banking >= 2 时: income_base *= 1 + (bankers * impact)
@@ -1315,11 +1277,9 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   if (techLevel('currency') >= 1) {
     const taxRate = state.civic.taxes?.tax_rate ?? 20;
     const bankers = workers('banker');
-    // 原版 L7587: citizens = pop + soldiers - unemployed
     const citizens = pop + soldiers - unemployed;
     const taxIncomeBase = citizens * 0.4;  // 原版 L7592, non-truepath
     let bankerIncomeMult = 1;
-    // 银行家加成只在“已喂饱 fed”时生效 — 原版 L7601
     if ((state.resource['Food']?.amount ?? 0) > 0 && techLevel('banking') >= 2 && bankers > 0) {
       let bankerImpact = 0.1;  // 基础 impact
       if (techLevel('banking') >= 10) {
@@ -1352,11 +1312,9 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
     ]);
     let commercialIncome = 0;
 
-    // 赌场收入 — 对标 legacy main.js L7674-7684
-    // 计算所有通电的赌场（包括 city.casino 和 space.spc_casino）
     const cityCasinoOn = poweredOn['casino'] ?? 0;
     const spcCasinoOn = (state.space['spc_casino'] as { on?: number } | undefined)?.on ?? 0;
-    const activeCasinos = cityCasinoOn + spcCasinoOn;
+    const activeCasinos = cityCasinoOn + spcCasinoOn + tauCasinoOn;
     if (techLevel('gambling') >= 1 && activeCasinos > 0) {
       const casinoIncomeBase = activeCasinos * getCasinoIncomePerActive(state);
       addBreakdownEntry('Money', '赌场基础收入', casinoIncomeBase, 'source', '税收与商业');
@@ -1368,7 +1326,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
       ]);
     }
 
-    // 旅游收入 — 对标 legacy main.js L7687-7728（当前阶段只保留已实装的贡献项）
     if (touristCenters > 0) {
       const tourismIncomeBase = getTourismIncome(state, touristCenters);
       addBreakdownEntry('Money', '旅游中心基础收入', tourismIncomeBase, 'source', '税收与商业');
@@ -1383,9 +1340,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
     lastBreakdownSnapshot['Money'] = deltas['Money'];
   }
 
-  // ============================================================
-  // 9a. 冶金系统 (Metallurgy) — 对标 legacy main.js L4842-5146
-  // ============================================================
   const smelterState = state.city.smelter;
   const smelterWoodFuelResource = state.race['evil']
     ? state.race['soul_eater'] && state.race.species !== 'wendigo' && !state.race['artificial']
@@ -1421,8 +1375,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
     const availableCoal = (state.resource['Coal']?.amount ?? 0) / TIME_MULTIPLIER;
     const availableOil = (state.resource['Oil']?.amount ?? 0) / TIME_MULTIPLIER;
 
-    // 对标 legacy industry.js L150-181 smelterFuelConfig()
-    // l_cost=3, c_cost=0.25(kindling_kindred/smoldering: 0.15), o_cost=0.35(forge种族: 0)
     const woodFuelCost = woodFuelResourceId === 'Furs' ? 1 : 3;
     const coalCost = state.race['kindling_kindred'] || state.race['smoldering'] ? 0.15 : 0.25;
     const oilCost = state.race['forge'] ? 0 : 0.35;
@@ -1445,8 +1397,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
 
     const totalFuel = woodFuel + coalFuel + oilFuel;
 
-    // 当配置产出 > 实际提供的燃料数时做自动降级
-    // 对标 legacy main.js L4993-5004: 先降钢，再降铁，最后降铱
     let overage = ironSmelter + steelSmelter + iridiumSmelter - totalFuel;
     let implicitIronSmelters = 0;
     if (overage > 0) {
@@ -1495,8 +1445,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
       deltas['Uranium'] = (deltas['Uranium'] ?? 0) + uraniumAsh;
     }
 
-    // 产出铁 (不受全员效率影响，定额产出)
-    // 对标 legacy main.js L5007-5022
     const ironBlast = techLevel('smelting') >= 3 ? 1.2 : 1;
     const ironAdvanced = techLevel('smelting') >= 7 ? 1.25 : 1;
     // oil_bonus: 每个石油燃料槽加成铁/铱产量
@@ -1519,11 +1467,7 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
     ]);
     deltas['Iron'] = (deltas['Iron'] ?? 0) + ironOutput;
 
-    // 产出铱 — 对标 legacy main.js L5008-5021
     // iridium_smelter *= 0.05（基础铱效率），同样应用 smelting>=7 和 oil_bonus 修正
-    // legacy L5008: iridium_smelter *= 0.05
-    // legacy L5017: iridium_smelter *= 1.25 (smelting>=7)
-    // legacy L5021: iridium_smelter *= 1 + (oil_bonus/200)
     if (requestedIridiumSmelters > 0 && (state.resource['Iridium']?.display ?? false)) {
       const iridiumBase = requestedIridiumSmelters * 0.05;
       addBreakdownEntry('Iridium', '熔炉炼铱基础', iridiumBase, 'source', '冶金系统');
@@ -1620,9 +1564,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
     lastBreakdownSnapshot[resId] = deltas[resId] ?? 0;
   }
 
-  // ============================================================
-  // 9b. 石油产出 — 对标 legacy main.js L6720-6760
-  // ============================================================
   const oilWells = structCount('oil_well');
   if (oilWells > 0 && techLevel('oil') >= 1) {
     const oilLevel = techLevel('oil');
@@ -1657,7 +1598,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   // ============================================================
   // 9c. 深空建筑产出分段 — 对标 legacy/src/prod.js
   // ============================================================
-  // gas_mining (He3 采集船) — prod.js L340-375
   const gasShipCount = poweredOn['gas_mining'] ?? 0;
   if (gasShipCount > 0) {
     const gasBase = gasShipCount * 0.5;
@@ -1674,7 +1614,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   }
   lastBreakdownSnapshot['Helium_3'] = deltas['Helium_3'] ?? 0;
 
-  // oil_extractor (气态卫星石油) — prod.js L395-425
   const oilExtractorCount = poweredOn['oil_extractor'] ?? 0;
   if (oilExtractorCount > 0) {
     const oilLevel = techLevel('oil');
@@ -1709,8 +1648,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   const ironShipSupported = spaceSupport.supportOn['iron_ship'] ?? 0;
   const asteroidTech = techLevel('asteroid');
 
-  // Elerium 随机发现事件 — 对标 legacy main.js L10875-10895
-  // asteroid=3 时，实际获得支援的铁/铱采矿船共同提供发现概率。
   const beltMiningActivity = ironShipSupported + iridiumShipSupported;
   if (asteroidTech === 3 && beltMiningActivity > 0 && Math.random() * 250 <= beltMiningActivity) {
     asteroidEleriumDiscovered = true;
@@ -1721,7 +1658,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
     });
   }
 
-  // elerium_ship — 对标 legacy prod.js L168-171
   if (eleriumShipSupported > 0) {
     const eleriumTechMult = asteroidTech >= 7 ? 1.8 : asteroidTech >= 6 ? 1.5 : 1;
     const eleriumBase = eleriumShipSupported * 0.005;
@@ -1738,7 +1674,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   }
   lastBreakdownSnapshot['Elerium'] = deltas['Elerium'] ?? 0;
 
-  // iridium_ship — 对标 legacy prod.js L172-175
   if (iridiumShipSupported > 0) {
     const iridiumTechMult = asteroidTech >= 7 ? 0.1 / 0.055 : asteroidTech >= 6 ? 0.08 / 0.055 : 1;
     const iridiumBase = iridiumShipSupported * 0.055;
@@ -1754,7 +1689,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   }
   lastBreakdownSnapshot['Iridium'] = deltas['Iridium'] ?? 0;
 
-  // iron_ship — 对标 legacy prod.js L176-179
   if (ironShipSupported > 0) {
     const ironTechMult = asteroidTech >= 7 ? 2 : asteroidTech >= 6 ? 1.5 : 1;
     const ironShipBase = ironShipSupported * 2;
@@ -1770,8 +1704,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   }
   lastBreakdownSnapshot['Iron'] = deltas['Iron'] ?? 0;
 
-  // space_barracks Oil 消耗 — 对标 legacy main.js L2393-2403
-  // 每座 on 消耗 2 Oil/tick
   let effectiveSpaceBarracksOn: number | null = null;
   if (!state.race['fasting']) {
     const spaceBarracks = state.space['space_barracks'] as { count?: number; on?: number } | undefined;
@@ -1958,7 +1890,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   }
   captureDeltaSection('衰变挑战');
 
-  // 对标 legacy/src/main.js L2406-2410：每座 powered red_factory 额外消耗 1 Helium_3/tick。
   if (redFactoryPowered > 0) {
     deltas['Helium_3'] = (deltas['Helium_3'] ?? 0) - redFactoryPowered;
   }
@@ -1967,7 +1898,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   // ============================================================
   // 10. 应用 time_multiplier 并写入状态
   // ============================================================
-  // 原版 main.js L1213: var time_multiplier = 0.25;
   // 所有 modRes() 调用均乘以此值。
   for (const resId of Object.keys(deltas)) {
     deltas[resId] *= TIME_MULTIPLIER;
@@ -2016,15 +1946,37 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
     }
     if (res.amount < 0) {
       res.amount = 0;
+    }
+  }
 
-      // 食物耗尽警告
-      if (resId === 'Food') {
-        messages.push({
-          text: '⚠️ 食物耗尽！市民正在挨饿。',
-          type: 'danger',
-          category: 'progress',
-        });
-      }
+  // 饥饿状态按边沿提示，不再逐 tick 刷屏；恢复需连续 4 个 tick 有食物，避免产量震荡时反复提示。
+  const foodStarving = newState.resource['Food']?.amount === 0 && (deltas['Food'] ?? 0) < 0;
+  if (foodStarving) {
+    delete newState.race['fedTicks'];
+    if (!newState.race['starving']) {
+      newState.race['starving'] = 1;
+      newState.race['starveDeaths'] = 0;
+      messages.push({
+        text: '⚠️ 食物耗尽！市民开始挨饿。',
+        type: 'danger',
+        category: 'progress',
+      });
+    }
+  } else if (newState.race['starving']) {
+    const fedTicks = Number(newState.race['fedTicks'] ?? 0) + 1;
+    newState.race['fedTicks'] = fedTicks;
+    if (fedTicks >= 4) {
+      const starved = Number(newState.race['starveDeaths'] ?? 0);
+      delete newState.race['starving'];
+      delete newState.race['fedTicks'];
+      delete newState.race['starveDeaths'];
+      messages.push({
+        text: starved > 0
+          ? `✔️ 食物供应恢复，饥饿期间共有 ${starved} 名市民死亡。`
+          : '✔️ 食物供应恢复，市民停止挨饿。',
+        type: starved > 0 ? 'warning' : 'success',
+        category: 'progress',
+      });
     }
   }
 
@@ -2040,7 +1992,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   // ============================================================
   // 10c. 建造队列处理
   // ============================================================
-  const foodProductionDelta = deltas['Food'] ?? 0;
   if (newState.queue?.queue && newState.queue.queue.length > 0) {
     const item = newState.queue.queue[0];
     const queueResourceSnapshot = snapshotResourceAmounts(newState.resource);
@@ -2115,22 +2066,16 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   // ============================================================
   // 11. 饥荒致死（Starvation Death）
   // ============================================================
-  // 对标 legacy/src/main.js L3791-3865:
   // 触发条件：食物被截断为 0（modRes 返回 false），即 Food.amount==0 且 deltas['Food'] < 0
   // 在非 fasting 种族下，以 Math.rand(0,10)===0 的 1/11 概率（≈9.09%）减少 1 人口
   // 相当于：每 11 个 fast-tick（≈2.75s）平均死亡一次
   // NOTE: fasting / anthropophagite / slow_digestion 等特质 Phase 1 未实装，使用基础逻辑
-  if (newState.resource['Food']?.amount === 0 && foodProductionDelta < 0) {
-    if (getPopulation(newState) > 1) {
-      // 1/11 概率 — 对标 legacy Math.rand(0,10) === 0
-      if (Math.floor(Math.random() * 11) === 0) {
-        removeOneCitizen(newState);
-        messages.push({
-          text: '💀 一名市民因饥饿而死亡！',
-          type: 'danger',
-          category: 'progress',
-        });
-      }
+  if (foodStarving && getPopulation(newState) > 1) {
+    // 原版每 11 个 fast tick 判定一次减员，但不逐次提示；死亡数在饥饿结束时汇总。
+    if (Math.floor(Math.random() * 11) === 0) {
+      removeOneCitizen(newState);
+      newState.race['starveDeaths'] = Number(newState.race['starveDeaths'] ?? 0) + 1;
+      newState.stats['starved'] = Number(newState.stats['starved'] ?? 0) + 1;
     }
   }
   captureDeferredSettledResourceMutations(
@@ -2208,7 +2153,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
         });
       }
 
-      // 每天随机化天气 — 对标 legacy main.js L1222-1265
       randomizeWeather(newState);
       // 月相推进 — 对标 legacy main.js: moon 每天 +1, 到 28 归零
       newState.city.calendar.moon = ((newState.city.calendar.moon ?? 0) + 1) % 28;
@@ -2337,7 +2281,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
     newState.resource['Cipher'].max = zeroGLabCapacity + outpostCapacity;
   }
 
-  // 对标 legacy/src/main.js L8888-8892：
   //   - living_quarters 增加 species.max 与 colonist.max
   //   - citizens() 基础值在 cataclysm/orbit_decayed 为 2，否则为 1
   //   - biodome 会为每座 living_quarters 额外增加 0.05/0.1 人口上限
@@ -2376,8 +2319,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
     }
   }
 
-  // 对标 legacy/src/main.js L9769-9770：fabrication 每座获得支援使 craftsman.max +1。
-  // craftsman.max 已在 applyDerivedStateInPlace 中被重置为 foundries 数，故此处 += 安全。
   if (fabricationSupported > 0) {
     const craftsman = newState.civic['craftsman'] as { max?: number } | undefined;
     if (craftsman) {
@@ -2421,7 +2362,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
 
   // ============================================================
   // 14. 军事系统 tick
-  // 对标 legacy main.js L8008-8057
   // ============================================================
   if (newState.civic.garrison && newState.civic.garrison.display) {
     // 14a. 士兵训练
@@ -2430,8 +2370,6 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
     // 14b. 伤兵治愈
     tickHealing(newState, TIME_MULTIPLIER);
 
-    // 14c. 士兵狩猎产出皮毛
-    // 对标 legacy main.js L3622: hunting = armyRating(garrisonSize(),'hunting') / 3
     const gSize = garrisonSize(newState);
     if (gSize > 0 && newState.resource.Furs) {
       const hunting = armyRating(gSize, newState) / 3 * getBanquetHuntingMultiplier(newState);
@@ -2681,7 +2619,10 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
   // 15b. 魔法宇宙 tick（Mana 再生 + 炼金转化）
   // ============================================================
   const magicResourceSnapshot = snapshotResourceAmounts(newState.resource);
-  magicTick(newState, TIME_MULTIPLIER);
+  magicTick(newState, TIME_MULTIPLIER, {
+    hungerMultiplier: hungerMult,
+    globalMultiplier: prodMult,
+  });
   captureDeferredSettledResourceMutations(
     magicResourceSnapshot,
     newState.resource,
@@ -2971,6 +2912,35 @@ export function gameTick(state: GameState): { state: GameState; result: GameTick
       lastBreakdownSnapshot[line.resource] = deltas[line.resource] ?? 0;
     }
     captureDeltaSection('Womling');
+
+    // 每日瘟疫/疫苗推进（治愈度 → focus_cure 2..7）。
+    if (dayAdvanced && newState.race['truepath']) {
+      const plague = tickPlagueProgression(
+        newState,
+        taucetiSupport.supportOn['infectious_disease_lab'] ?? 0,
+      );
+      if (plague.cured) {
+        messages.push({ text: '🦠 病毒序列已破解，疫苗研究可以开始了。', type: 'info', category: 'progress' });
+      }
+      if (plague.campaignStage) {
+        messages.push({ text: '💉 疫苗战役进入下一阶段。', type: 'info', category: 'progress' });
+      }
+      if (plague.completed) {
+        messages.push({ text: '✅ 疫苗战役完成，已具备克隆技术前置。', type: 'success', category: 'progress' });
+      }
+    }
+
+    // 原版每日 Womling 循环：实验室钻研推进 womling_tech，并处理伤员增减。
+    if (dayAdvanced) {
+      const daily = womlingDailyTick(newState, taucetiSupport.supportOn);
+      if (daily.advanced) {
+        messages.push({
+          text: `🔬 Womling 科技提升到 ${daily.womlingTech} 级。`,
+          type: 'success',
+          category: 'progress',
+        });
+      }
+    }
   }
 
   // ============================================================
@@ -3235,7 +3205,6 @@ function tickPopulationGrowth(state: GameState, timeMultiplier: number, messages
   if (randVal <= lowerBound) {
     popRes.amount += 1;
     
-    // 分配到默认岗位（原版 L3972: global.civic[global.civic.d_job].workers++）
     const defaultJob = typeof state.civic.d_job === 'string' ? state.civic.d_job : 'unemployed';
     const jobSlot = state.civic[defaultJob] as { workers?: number } | undefined;
     if (jobSlot) {

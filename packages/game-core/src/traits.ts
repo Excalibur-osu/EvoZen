@@ -141,9 +141,6 @@ export function getModifiedTechCosts(
   const nextCosts = { ...costs };
   if (nextCosts['Knowledge'] !== undefined) {
     nextCosts['Knowledge'] = Math.ceil(nextCosts['Knowledge'] * getScienceKnowledgeCostMultiplier(state, category));
-    // unstable 行星特性：特定科技 Knowledge 成本减半
-    // 对标 legacy tech.js L2300: iron_mining Knowledge 2500→500 (实际是 /5，但我们按 legacy 精确值)
-    // Phase 1A 仅影响 mining_3 (iron_mining)
     if (hasPlanetTrait(state, 'unstable') && techId && UNSTABLE_HALF_COST_TECHS.has(techId)) {
       nextCosts['Knowledge'] = Math.ceil(nextCosts['Knowledge'] * 0.5);
     }

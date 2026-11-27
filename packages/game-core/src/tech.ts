@@ -33,8 +33,6 @@ export interface TechDefinition {
  * 格式：id → 原版 tech key, reqs/grant/cost 均直接对标
  */
 const RAW_BASIC_TECHS: TechDefinition[] = [
-  // ===== 原始时代 (primitive) =====
-  // legacy tech.js L18-37: club
   {
     id: 'club',
     name: '棍棒',
@@ -46,7 +44,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Lumber: 5 },
     effect: '解锁食物资源的显示。',
   },
-  // legacy tech.js L39-63: bone_tools
   {
     id: 'bone_tools',
     name: '骨制工具',
@@ -58,7 +55,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Food: 10 },
     effect: '解锁石头资源的显示。',
   },
-  // legacy tech.js L94-120: sundial
   {
     id: 'sundial',
     name: '日晷',
@@ -73,7 +69,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 文明时代 (civilized) =====
 
-  // legacy tech.js L305-323: housing
   {
     id: 'housing',
     name: '住房',
@@ -86,8 +81,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁小屋建筑，人口可以增长。',
   },
 
-  // legacy tech.js L4065-4083: science (科学方法)
-  // 注意：原版 science 解锁的是 university（大学），不是 library（图书馆）
   {
     id: 'science',
     name: '科学方法',
@@ -100,7 +93,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁大学建筑。',
   },
 
-  // legacy tech.js L3333-3352: currency
   {
     id: 'currency',
     name: '货币',
@@ -113,7 +105,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁金币和基础税收。',
   },
 
-  // legacy tech.js L1142-1164: agriculture
   {
     id: 'agriculture',
     name: '农业',
@@ -125,7 +116,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 10 },
     effect: '解锁农场建筑和农民岗位。',
   },
-  // legacy tech.js L1166-1184: farm_house → farm:1
   {
     id: 'farm_house',
     name: '农舍',
@@ -138,7 +128,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '每个农场使市民上限 +1。',
   },
 
-  // legacy tech.js L1186-1203: irrigation
   {
     id: 'irrigation',
     name: '灌溉',
@@ -151,7 +140,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '农民产量 +40%。',
   },
 
-  // legacy tech.js L6688-6713: stone_axe
   {
     id: 'axe',
     name: '石斧',
@@ -164,7 +152,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁伐木工岗位和伐木场建筑。',
   },
 
-  // legacy tech.js L1964-1985: mining
   {
     id: 'mining',
     name: '采矿',
@@ -177,7 +164,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁采石场建筑和石工效率加成。',
   },
 
-  // legacy tech.js L2271-2289: metal_working → mining:2
   {
     id: 'mining_2',
     name: '金属加工',
@@ -189,7 +175,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 350 },
     effect: '解锁矿井建筑和矿工岗位。',
   },
-  // legacy tech.js L6948-6967: copper_pickaxe → pickaxe:1
   {
     id: 'copper_pickaxe',
     name: '青铜镐',
@@ -202,7 +187,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '矿工产量 +15%，煤矿工人产量 +12%。',
   },
 
-  // legacy tech.js L2291-2316: iron_mining → mining:3
   {
     id: 'mining_3',
     name: '铁器冶炼',
@@ -214,7 +198,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 2500 },
     effect: '矿工可以挖铁矿。铁矿显示。',
   },
-  // legacy tech.js L6969-6988: iron_pickaxe → pickaxe:2
   {
     id: 'iron_pickaxe',
     name: '铁镐',
@@ -226,7 +209,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 3200, Iron: 250 },
     effect: '矿工产量加成由 +15% 提升到 +30%，煤矿工人产量加成由 +12% 提升到 +24%。',
   },
-  // legacy tech.js L6990-7009: steel_pickaxe → pickaxe:3
   {
     id: 'steel_pickaxe',
     name: '钢镐',
@@ -238,7 +220,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 9000, Steel: 250 },
     effect: '矿工产量加成由 +30% 提升到 +45%，煤矿工人产量加成由 +24% 提升到 +36%。',
   },
-  // legacy tech.js L7011-7030: jackhammer → pickaxe:4
   {
     id: 'jackhammer',
     name: '手提钻',
@@ -251,7 +232,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '用手提钻取代老式的镐子，矿工产量加成由 +45% 提升到 +60%，煤矿工人产量加成由 +36% 提升到 +48%。',
   },
 
-  // legacy tech.js L2318-2340: coal_mining → mining:4
   {
     id: 'mining_4',
     name: '煤炭开采',
@@ -263,7 +243,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 4320 },
     effect: '解锁煤矿和煤矿工人。煤炭显示。',
   },
-  // legacy tech.js L7097-7116: copper_hoe → hoe:1
   {
     id: 'copper_hoe',
     name: '青铜锄',
@@ -275,7 +254,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 720, Copper: 50 },
     effect: '农民产量 +33%。',
   },
-  // legacy tech.js L7118-7137: iron_hoe → hoe:2
   {
     id: 'iron_hoe',
     name: '铁锄',
@@ -287,7 +265,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 3600, Iron: 500 },
     effect: '农民产量加成由 +33% 提升到 +66%。',
   },
-  // legacy tech.js L7139-7158: steel_hoe → hoe:3
   {
     id: 'steel_hoe',
     name: '钢锄',
@@ -300,7 +277,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '农民产量加成由 +66% 提升到 +100%。',
   },
 
-  // legacy tech.js L2031-2056: smelting → smelting:1
   {
     id: 'smelting',
     name: '熔炼',
@@ -313,7 +289,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁熔炉建筑。',
   },
 
-  // legacy tech.js L2057-2084: steel → smelting:2
   {
     id: 'steel',
     name: '钢铁',
@@ -325,7 +300,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 4950, Steel: 25 },
     effect: '解锁各种涉钢设施。开启钢材产量。',
   },
-  // legacy tech.js L2086-2104: blast_furnace → smelting:3
   {
     id: 'blast_furnace',
     name: '高炉',
@@ -337,7 +311,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 13500, Coal: 2000 },
     effect: '熔炉产线效率 +20%。',
   },
-  // legacy tech.js L2111-2129: bessemer_process → smelting:4
   {
     id: 'bessemer_process',
     name: '转炉炼钢法',
@@ -349,7 +322,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 19800, Coal: 5000 },
     effect: '熔炉的钢材产量额外 +20%。',
   },
-  // legacy tech.js L2134-2153: oxygen_converter → smelting:5
   {
     id: 'oxygen_converter',
     name: '氧气转炉',
@@ -362,7 +334,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '冶炼厂的钢产量再次 +20%。',
   },
 
-  // legacy tech.js L1987-2007: bayer_process → alumina:1
   {
     id: 'bayer_process',
     name: '拜耳法',
@@ -375,7 +346,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁金属精炼厂和铝资源。',
   },
 
-  // legacy tech.js L2342-2360: storage → storage:1
   {
     id: 'storage',
     name: '储存',
@@ -387,7 +357,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 20 },
     effect: '解锁仓库建筑。',
   },
-  // legacy tech.js L2362-2382: reinforced_shed → storage:2
   {
     id: 'reinforced_shed',
     name: '加强窝棚',
@@ -399,7 +368,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Money: 3750, Knowledge: 2550, Iron: 750, Cement: 500 },
     effect: '用新材料加固窝棚，资源储量上限 +125%。',
   },
-  // legacy tech.js L2384-2406: barns → storage:3
   {
     id: 'barns',
     name: '谷仓',
@@ -412,7 +380,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '将窝棚替换成更大的谷仓，显著提升储量上限。建造谷仓的材料由石头改为水泥，资源储量上限 +133%。',
   },
 
-  // legacy tech.js L8058-8077: cement
   {
     id: 'cement',
     name: '水泥',
@@ -424,7 +391,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 500 },
     effect: '解锁水泥厂和水泥工人。水泥显示。',
   },
-  // legacy tech.js L8079-8098: rebar → cement:2
   {
     id: 'rebar',
     name: '支撑柱',
@@ -436,7 +402,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 3200, Iron: 750 },
     effect: '建筑的 Cement 基础成本 -10%。',
   },
-  // legacy tech.js L8100-8119: steel_rebar → cement:3
   {
     id: 'steel_rebar',
     name: '钢筋',
@@ -449,7 +414,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '建筑的 Cement 基础成本加成为 -20%。',
   },
 
-  // legacy tech.js L4085-4103: library → science:2
   {
     id: 'library_tech',
     name: '图书馆学',
@@ -462,7 +426,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁图书馆建筑，大幅增加知识上限。',
   },
 
-  // legacy tech.js L4105-4122: thesis → science:3
   {
     id: 'thesis',
     name: '学位论文',
@@ -475,7 +438,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '提高研究效率，解锁更多高级科技。',
   },
 
-  // legacy tech.js L4124-4141: research_grant → science:4
   {
     id: 'research_grant',
     name: '研究资助',
@@ -487,7 +449,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 3240 },
     effect: '大幅推进科研体系，解锁更高级的科技路线。',
   },
-  // legacy tech.js L6715-6734: copper_axes → axe:2
   {
     id: 'copper_axes',
     name: '青铜斧',
@@ -499,7 +460,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 540, Copper: 25 },
     effect: '将原始斧头升级为青铜斧，伐木场木材产量 +35%。',
   },
-  // legacy tech.js L6736-6756: iron_saw → saw:1
   {
     id: 'iron_saw',
     name: '锯木厂',
@@ -511,7 +471,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 3375, Iron: 400 },
     effect: '解锁锯木厂建筑；每座锯木厂使伐木工木材产量 +5%。',
   },
-  // legacy tech.js L6758-6776: steel_saw → saw:2
   {
     id: 'steel_saw',
     name: '钢锯',
@@ -524,7 +483,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '锯木厂对伐木工的产量加成由 +5% 提升到 +8%。',
   },
 
-  // legacy tech.js L6778-6797: iron_axes → axe:3
   {
     id: 'iron_axes',
     name: '铁斧',
@@ -536,7 +494,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 2700, Iron: 250 },
     effect: '将青铜斧升级为铁斧，伐木场木材产量加成由 +35% 提升到 +70%。',
   },
-  // legacy tech.js L6799-6818: steel_axes → axe:4
   {
     id: 'steel_axes',
     name: '钢斧',
@@ -549,7 +506,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '将铁斧升级为钢斧，伐木场木材产量加成由 +70% 提升到 +105%。',
   },
 
-  // legacy tech.js L1205-1223: silo → agriculture:3
   {
     id: 'silo_tech',
     name: '储粮技术',
@@ -561,7 +517,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 80 },
     effect: '解锁粮仓建筑。',
   },
-  // legacy tech.js L964-983: smokehouse → hunting:1
   {
     id: 'smokehouse',
     name: '烟熏屋',
@@ -574,7 +529,36 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁烟房，可用于长期储存肉类。',
   },
 
-  // legacy tech.js L1225-1243: mill → agriculture:4
+  {
+    id: 'lodge',
+    name: '猎人小屋',
+    description: '让狩猎者定居下来的改良居所。',
+    category: 'agriculture',
+    era: '文明',
+    reqs: { hunting: 1, housing: 1, currency: 1 },
+    condition: (state) => (state.tech['s_lodge'] ?? 0) === 0,
+    grant: ['hunting', 2],
+    costs: { Knowledge: 180 },
+    effect: '解锁猎人小屋。',
+  },
+  {
+    id: 'alt_lodge',
+    name: '猎人小屋（替代）',
+    description: '不靠狩猎也能维持的居所，供特殊种族使用。',
+    category: 'housing',
+    era: '文明',
+    reqs: { housing: 1, currency: 1 },
+    condition: (state) =>
+      ((state.race.species === 'wendigo' || Boolean(state.race['detritivore']))
+        && !state.race['carnivore'] && !state.race['herbivore'])
+      || (Boolean(state.race['carnivore']) && Boolean(state.race['soul_eater']))
+      || Boolean(state.race['artifical'])
+      || Boolean(state.race['unfathomable'])
+      || Boolean(state.race['forager']),
+    grant: ['s_lodge', 1],
+    costs: { Knowledge: 180 },
+    effect: '解锁猎人小屋（替代路线）。',
+  },
   {
     id: 'mill_tech',
     name: '磨坊技术',
@@ -587,7 +571,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁磨坊建筑。',
   },
 
-  // legacy tech.js L3560-3578: banking
   {
     id: 'banking_tech',
     name: '银行业',
@@ -600,7 +583,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁银行建筑。',
   },
 
-  // legacy tech.js L7332-7350: garrison → military:1
   {
     id: 'military',
     name: '驻军',
@@ -612,7 +594,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 70 },
     effect: '解锁兵营和士兵。',
   },
-  // legacy tech.js L7479-7501: bows → military:2
   {
     id: 'bows',
     name: '弓箭',
@@ -624,7 +605,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 225, Lumber: 250 },
     effect: '士兵战斗力提升。',
   },
-  // legacy tech.js L7503-7526: flintlock_rifle → military:3
   {
     id: 'flintlock_rifle',
     name: '燧发枪',
@@ -636,7 +616,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 5400, Coal: 750 },
     effect: '士兵战斗力再次提升。',
   },
-  // legacy tech.js L7352-7375: mercs → mercs:1
   {
     id: 'mercs_tech',
     name: '雇佣兵',
@@ -648,7 +627,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Money: 10000, Knowledge: 4500 },
     effect: '解锁雇佣兵功能，可以花费金币征募额外士兵。',
   },
-  // legacy tech.js L7438-7457: boot_camp → boot_camp:1
   {
     id: 'boot_camp_tech',
     name: '训练营',
@@ -660,7 +638,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 8000 },
     effect: '解锁训练营建筑。',
   },
-  // legacy tech.js L7811-7850: armor → armor:1
   {
     id: 'armor',
     name: '护甲',
@@ -673,7 +650,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '士兵死亡率降低（护甲提供战斗减伤）。',
   },
 
-  // legacy tech.js L7942-7962: black_powder → explosives:1
   {
     id: 'black_powder',
     name: '黑火药',
@@ -685,7 +661,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 4500, Coal: 500 },
     effect: '迎来万物爆炸式发展的新时代，并解锁后续炸药科技。',
   },
-  // legacy tech.js L7964-7983: dynamite → explosives:2
   {
     id: 'dynamite',
     name: '炸药',
@@ -697,7 +672,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 4800, Coal: 750 },
     effect: '采石场/铝精炼基础产量 +50%，矿工与煤矿工人基础产量 +25%。',
   },
-  // legacy tech.js L7397-7416: hospital → medic:1
   {
     id: 'hospital',
     name: '医院',
@@ -710,7 +684,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁医院建筑；伤兵治愈待军事系统接入，后续生育科技可使医院提高人口增长速率。',
   },
 
-  // legacy tech.js L325-340: cottage → housing:2
   {
     id: 'cottage_tech',
     name: '建筑学',
@@ -722,7 +695,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 3600 },
     effect: '解锁茅屋建筑，每座提供 +2 人口上限。',
   },
-  // legacy tech.js L350-369: apartment → housing:3
   {
     id: 'apartment_tech',
     name: '城市化',
@@ -734,7 +706,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 15750 },
     effect: '解锁公寓建筑，提供大量人口上限。',
   },
-  // legacy tech.js L490-502: aphrodisiac → reproduction:1
   {
     id: 'aphrodisiac',
     name: '催欲剂',
@@ -746,7 +717,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 4500 },
     effect: '研制有助于人口增长的药剂。',
   },
-  // legacy tech.js L392-408: steel_beams → housing_reduction:1
   {
     id: 'steel_beams',
     name: '钢梁',
@@ -759,7 +729,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '小屋与茅屋的成本蠕变 -2%。',
   },
 
-  // legacy tech.js L3469-3492: trade
   {
     id: 'trade',
     name: '贸易',
@@ -771,7 +740,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 4500 },
     effect: '解锁贸易站。',
   },
-  // legacy tech.js L3494-3511: diplomacy → trade:2
   {
     id: 'diplomacy',
     name: '外交',
@@ -783,7 +751,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 16200 },
     effect: '贸易站的贸易路线 +1。',
   },
-  // legacy tech.js L3513-3536: freight → trade:3
   {
     id: 'freight',
     name: '货运列车',
@@ -796,7 +763,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '贸易站的贸易路线再 +1。',
   },
 
-  // legacy tech.js L1326-1344: foundry → foundry:1
   {
     id: 'foundry_tech',
     name: '铸造',
@@ -808,7 +774,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 650 },
     effect: '解锁铸造厂建筑和工匠岗位，允许合成胶合板、砖块和锻铁。',
   },
-  // legacy tech.js L1346-1363: artisans → foundry:2
   {
     id: 'artisans',
     name: '工匠',
@@ -820,7 +785,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 1500 },
     effect: '每座铸造厂使自动锻造产量 +3%。',
   },
-  // legacy tech.js L1365-1382: apprentices → foundry:3
   {
     id: 'apprentices',
     name: '学徒',
@@ -832,7 +796,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 3200 },
     effect: '同一种锻造物在指派超过一位工匠时，每位额外工匠使该产线产量 +3%。',
   },
-  // legacy tech.js L1384-1402: carpentry → foundry:4
   {
     id: 'carpentry',
     name: '木工',
@@ -845,7 +808,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '每座锯木厂使胶合板自动锻造产量额外 +2%。',
   },
 
-  // legacy tech.js L3028-3054: government → govern:1
   {
     id: 'government',
     name: '政府',
@@ -858,7 +820,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁政体选择，允许采用独裁、民主或寡头制度，影响税收与市民效能。',
   },
 
-  // legacy tech.js L3560-3578: investing → banking:2
   {
     id: 'investing',
     name: '投资',
@@ -871,7 +832,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁银行家岗位，产生被动金钱利息。',
   },
 
-  // legacy tech.js L10074-10091: market → currency:2
   {
     id: 'market',
     name: '市场',
@@ -883,7 +843,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 1800 },
     effect: '解锁更高级的经济和规划技术。',
   },
-  // legacy tech.js L3368-3385: tax_rates → currency:3
   {
     id: 'tax_rates',
     name: '税率',
@@ -895,7 +854,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 3375 },
     effect: '完善财政体系，并为大宗交易提供前置。',
   },
-  // legacy tech.js L3403-3422: large_trades → currency:4
   {
     id: 'large_trades',
     name: '大宗交易',
@@ -908,7 +866,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '手动市场单次交易上限提升至 5000，单条贸易路线数量上限提升至 100。',
   },
 
-  // legacy tech.js L3601-3619: vault → banking:3
   {
     id: 'vault',
     name: '金库',
@@ -998,7 +955,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '银行业达到 Lv.10，证券交易所可进一步强化银行家收益。',
   },
 
-  // legacy tech.js L2912-2939: urban_planning → queue:1
   {
     id: 'urban_planning',
     name: '城市规划',
@@ -1011,7 +967,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁建造队列功能。',
   },
 
-  // legacy tech.js L2941-2966: zoning_permits → queue:2
   {
     id: 'zoning_permits',
     name: '分区许可',
@@ -1024,7 +979,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '建造队列容量 +1。',
   },
 
-  // legacy tech.js L2968-2993: urbanization → queue:3
   {
     id: 'urbanization',
     name: '城市化',
@@ -1052,7 +1006,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 2700 },
     effect: '解锁装运站建筑，可使用板条箱扩展资源上限。',
   },
-  // legacy tech.js L2509-2534: reinforced_crates → container:2
   {
     id: 'reinforced_crates',
     name: '加固板条箱',
@@ -1064,7 +1017,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 6750, Sheet_Metal: 100 },
     effect: '每个板条箱的基础储量由 350 提升到 500。',
   },
-  // legacy tech.js L2536-2558: cranes → container:3
   {
     id: 'cranes',
     name: '起重机',
@@ -1089,7 +1041,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 9000, Steel: 250 },
     effect: '解锁集装箱港口建筑，可使用集装箱进一步扩展资源上限。',
   },
-  // legacy tech.js L2718-2740: gantry_crane → steel_container:2
   {
     id: 'gantry_crane',
     name: '门式起重机',
@@ -1104,7 +1055,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 娱乐系统 (Entertainment) =====
 
-  // legacy tech.js L1670-1689: theatre → theatre:1
   {
     id: 'theatre',
     name: '剧场',
@@ -1117,7 +1067,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁圆形剧场建筑和娱乐者岗位。',
   },
 
-  // legacy tech.js L1691-1708: playwright → theatre:2
   {
     id: 'playwright',
     name: '剧作家',
@@ -1130,7 +1079,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '每座圆形剧场的效果提升。',
   },
 
-  // legacy tech.js L4208-4226: mad_science → high_tech:1
   {
     id: 'mad_science',
     name: '疯狂科学',
@@ -1142,7 +1090,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Money: 10000, Knowledge: 6750, Aluminium: 750 },
     effect: '解锁沃登克里弗塔，并开启高科技研究线。',
   },
-  // legacy tech.js L4230-4250: electricity → high_tech:2
   {
     id: 'electricity',
     name: '电力',
@@ -1154,7 +1101,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 13500, Copper: 1000 },
     effect: '为后续电力系统与工业化科技提供前置。',
   },
-  // legacy tech.js L4252-4271: industrialization → high_tech:3
   {
     id: 'industrialization',
     name: '工业化',
@@ -1166,7 +1112,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 25200 },
     effect: '为工厂、钛与学术期刊等后续工业科技提供前置。',
   },
-  // legacy tech.js L6086-6104: oil_well → oil:1
   {
     id: 'oil_well',
     name: '油井',
@@ -1178,7 +1123,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 27000 },
     effect: '解锁油井建筑，开始开采石油。',
   },
-  // legacy tech.js L6106-6124: oil_depot → oil:2
   {
     id: 'oil_depot',
     name: '石油仓库',
@@ -1190,7 +1134,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 32000 },
     effect: '解锁石油仓库建筑，增加石油储存上限。',
   },
-  // legacy tech.js L8204-8223: hunter_process → titanium:1
   {
     id: 'hunter_process',
     name: '亨特法',
@@ -1203,7 +1146,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '冶炼厂生产钢时同时产出钛作为副产物。',
   },
 
-  // legacy tech.js L4273-4291: scientific_journal → science:5
   {
     id: 'scientific_journal',
     name: '学术期刊',
@@ -1231,7 +1173,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '开启宗教科技线，解锁进一步的神学研究。',
   },
 
-  // legacy tech.js L8345-8369: theology → theology:2
   {
     id: 'theology_tech',
     name: '神学',
@@ -1246,7 +1187,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 工具科技 (Hammer) =====
 
-  // legacy tech.js L6866-6884: copper_sledgehammer → hammer:1
   {
     id: 'copper_hammer',
     name: '青铜大锤',
@@ -1259,7 +1199,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '石工效率 +40%。',
   },
 
-  // legacy tech.js L6887-6905: iron_sledgehammer → hammer:2
   {
     id: 'iron_hammer',
     name: '铁制大锤',
@@ -1272,7 +1211,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '将青铜锤升级为更耐用的铁锤，采石场产量加成由 +40% 提升到 +80%。',
   },
 
-  // legacy tech.js L6908-6926: steel_sledgehammer → hammer:3
   {
     id: 'steel_hammer',
     name: '钢制大锤',
@@ -1287,8 +1225,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 神权政体科技 (Theocracy) =====
 
-  // 对标 legacy/src/tech.js L3055-3072
-  // reqs: { govern: 1, theology: 2 }, grant: ['gov_theo', 1], cost: 1200 Knowledge
   {
     id: 'theocracy',
     name: '神权政体',
@@ -1338,8 +1274,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 电力系统 (Power) =====
 
-  // legacy tech.js L6126-6150: oil_power → oil:3
-  // reqs: { oil: 2 }, grant: ['oil',3], cost: Knowledge 44000
   {
     id: 'oil_powerplant',
     name: '石油发电',
@@ -1429,7 +1363,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== Missing Buildings Sprint =====
 
-  // legacy tech.js L4618: bioscience → genetics:1 → 解锁 biolab
   {
     id: 'bioscience',
     name: '生物科学',
@@ -1442,7 +1375,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁生物实验室（Biolab）建筑，提供大量知识容量上限。',
   },
 
-  // legacy tech.js L4637: genetics → genetics:2（后续 ARPA，暂只建 entry point）
   {
     id: 'genetics',
     name: '基因学',
@@ -1455,7 +1387,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '推进基因学研究，解锁后续 ARPA 项目。',
   },
 
-  // legacy tech.js L1846: casino → gambling:1 → 解锁 casino 建筑
   {
     id: 'casino',
     name: '赌场',
@@ -1468,7 +1399,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁赌场建筑，提供娱乐收入与娱乐者岗位。',
   },
 
-  // legacy tech.js L1869-1884: dazzle → gambling:2
   {
     id: 'dazzle',
     name: '炫目表演',
@@ -1503,7 +1433,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '进一步巨幅提升每个赌场提供的资金上限。',
   },
 
-  // legacy tech.js L3539: wharf → wharf:1 → 解锁 wharf 建筑
   {
     id: 'wharf',
     name: '码头',
@@ -1516,7 +1445,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁码头建筑，每座提供 2 条额外贸易路线及集装箱容量。',
   },
 
-  // legacy tech.js L4001: monument → monument:1
   {
     id: 'monument',
     name: '纪念碑',
@@ -1529,7 +1457,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁 ARPA 纪念碑项目，提升文明声望。',
   },
 
-  // legacy tech.js L4024: tourism → monument:2 → 解锁 tourist_center
   {
     id: 'tourism',
     name: '旅游业',
@@ -1546,8 +1473,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
   // 以下科技填补 high_tech 3→6、science 5→8、currency 4→5、storage 3→4 的断层
   // 使之前定义但不可达的科技（casino/monument/bioscience/genetics 等）成为可达
 
-  // legacy tech.js L4911: electronics → high_tech:4
-  // reqs: { high_tech: 3, titanium: 1 }, cost: Knowledge 50000
   {
     id: 'electronics',
     name: '电子学',
@@ -1560,8 +1485,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '开启电子时代，为赌场、高级采矿和核能科技提供前置。',
   },
 
-  // legacy tech.js L5935: fission → high_tech:5
-  // reqs: { high_tech: 4, uranium: 1 }, cost: Knowledge 77400, Uranium 10
   {
     id: 'fission',
     name: '核裂变',
@@ -1574,8 +1497,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁核电站建筑，提供大量稳定电力。',
   },
 
-  // legacy tech.js L4957: arpa → high_tech:6
-  // reqs: { high_tech: 5 }, cost: Knowledge 90000
   {
     id: 'arpa',
     name: 'ARPA',
@@ -1702,8 +1623,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '推进 alpha 到 Lv.3，并注册 Habitat 建筑槽位。',
   },
 
-  // legacy tech.js L4162: adjunct_professor → science:6
-  // reqs: { science: 5 }, cost: Knowledge 36000
   {
     id: 'adjunct_professor',
     name: '副教授',
@@ -1716,8 +1635,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '沃登克里弗塔为每位教授提供 +1% 知识上限。',
   },
 
-  // legacy tech.js L4181: tesla_coil → science:7
-  // reqs: { science: 6, high_tech: 3 }, cost: Knowledge 51750
   {
     id: 'tesla_coil',
     name: '特斯拉线圈',
@@ -1730,8 +1647,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '每座沃登克里弗塔知识上限 +1000 → +1500。',
   },
 
-  // legacy tech.js L4200: internet → science:8
-  // reqs: { science: 7, high_tech: 4 }, cost: Knowledge 61200
   {
     id: 'internet',
     name: '互联网',
@@ -1744,8 +1659,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '大幅提升研究效率，大学知识上限由 500 提升到 700。',
   },
 
-  // legacy tech.js L3429: corruption → currency:5
-  // reqs: { currency: 4, high_tech: 3 }, cost: Knowledge 36000
   {
     id: 'corruption',
     name: '腐败',
@@ -1758,8 +1671,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁更高级的金融科技。',
   },
 
-  // legacy tech.js L2408: warehouse_tech → storage:4
-  // reqs: { storage: 3, high_tech: 3, smelting: 2 }, cost: Knowledge 40500, Titanium 3000
   {
     id: 'warehouse_tech',
     name: '仓储技术',
@@ -1772,8 +1683,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '仓库建材从木材升级为铁，资源储量上限进一步提升。',
   },
 
-  // legacy tech.js L5982: uranium → uranium:1
-  // reqs: { high_tech: 4 }, cost: Knowledge 72000
   {
     id: 'uranium_tech',
     name: '铀矿',
@@ -1885,7 +1794,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 250000 },
     effect: '火星殖民推进到 Lv.5，并注册异星实验室槽位。',
   },
-  // legacy tech.js L7750-7769: space_marines → marines:1
   {
     id: 'space_marines',
     name: '太空陆战队',
@@ -1898,9 +1806,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁火星军营，可在红色行星驻扎太空陆战队以扩大驻军上限。',
   },
 
-  // ===== 神学 / 宗教科技链 =====
-  // theology:1 由 faith 在 EvoZen 内建立；theology:2 的定义位于早期宗教段。
-  // legacy tech.js L8371-8429: fanaticism / alt_fanaticism
   {
     id: 'fanaticism',
     name: '狂热信仰',
@@ -1925,7 +1830,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 2500 },
     effect: '解锁狂热信仰分支，并在 transcendence 路线中推进神学。',
   },
-  // legacy tech.js L8432-8457: ancient_theology → theology:4
   {
     id: 'ancient_theology',
     name: '古代神学',
@@ -1939,7 +1843,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 180000 },
     effect: '解锁火星古代神殿（ziggurat），赋予全局资源产出加成。',
   },
-  // legacy tech.js L8459-8483: study → theology:5 + ancient_study:1
   {
     id: 'study',
     name: '远古研究',
@@ -1967,7 +1870,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 太阳能 / 戴森球科技链 =====
 
-  // legacy tech.js L8968-8985: dyson_sphere → solar:2
   {
     id: 'dyson_sphere',
     name: '戴森球',
@@ -1979,7 +1881,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 195000 },
     effect: '解锁戴森虫群技术路线。',
   },
-  // legacy tech.js L8987-9005: dyson_swarm → solar:3
   {
     id: 'dyson_swarm',
     name: '戴森虫群',
@@ -1991,7 +1892,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 210000 },
     effect: '解锁虫群控制站与虫群卫星建筑。',
   },
-  // legacy tech.js L9007-9025: swarm_plant → solar:4
   {
     id: 'swarm_plant',
     name: '虫群工厂科技',
@@ -2006,7 +1906,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 大气采矿 → 气态巨行星 =====
 
-  // legacy tech.js L9315-9334: atmospheric_mining → gas_giant:1
   {
     id: 'atmospheric_mining',
     name: '大气层采矿',
@@ -2021,7 +1920,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 零重力采矿 → 小行星带 =====
 
-  // legacy tech.js L9395-9415: zero_g_mining → asteroid:2
   {
     id: 'zero_g_mining',
     name: '零重力采矿',
@@ -2036,7 +1934,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 超铀开采 → asteroid:5 =====
 
-  // legacy tech.js L9417-9439: elerium_mining → asteroid:5
   {
     id: 'elerium_mining',
     name: '超铀矿开采',
@@ -2051,7 +1948,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 超铀科技 → elerium:1 =====
 
-  // legacy tech.js L9480-9498: elerium_tech → elerium:1
   {
     id: 'elerium_tech',
     name: '超铀工程',
@@ -2066,7 +1962,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 超铀反应堆 → elerium:2 =====
 
-  // legacy tech.js L9500-9519: elerium_reactor → elerium:2
   {
     id: 'elerium_reactor',
     name: '超铀反应堆科技',
@@ -2081,8 +1976,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 产出升级科技 =====
 
-  // legacy tech.js L9441-9458: laser_mining → asteroid:6
-  // 解锁后 iridium_ship 0.055→0.08, iron_ship 2→3, elerium_ship 0.005→0.0075
   {
     id: 'laser_mining',
     name: '激光采矿',
@@ -2094,8 +1987,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 350000 },
     effect: '提升小行星带采矿船产出效率。',
   },
-  // legacy tech.js L9460-9478: plasma_mining → asteroid:7
-  // 解锁后 iridium_ship 0.08→0.1, iron_ship 3→4, elerium_ship 0.0075→0.009
   {
     id: 'plasma_mining',
     name: '等离子采矿',
@@ -2107,8 +1998,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 825000 },
     effect: '进一步提升小行星带采矿船产出效率。',
   },
-  // legacy tech.js L9336-9354: helium_attractor → helium:1
-  // 解锁后 gas_mining He3 产出 0.5→0.65
   {
     id: 'helium_attractor',
     name: '氦吸引器',
@@ -2120,8 +2009,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     costs: { Knowledge: 290000, Elerium: 250 },
     effect: '气态巨行星氦-3采集效率提升 30%。',
   },
-  // legacy tech.js L9027-9044: space_sourced → solar:5
-  // 解锁 iron_ship 的附加 Swarm Satellite 组件效果
   {
     id: 'space_sourced',
     name: '太空资源化',
@@ -2136,7 +2023,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 政府类型补充 (Government) =====
 
-  // legacy tech.js L3137-3155: technocracy → govern:3
   {
     id: 'technocracy',
     name: '技术官僚',
@@ -2149,7 +2035,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁技术官僚政体。科学家产出 +50%，教授产出 +25%，但税收 -10%。',
   },
 
-  // legacy tech.js L3156-3177: federation → gov_fed:1
   {
     id: 'federation',
     name: '联邦制',
@@ -2163,7 +2048,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁联邦政体。士气 +10%，税收 +10%，但维护费 +15%。',
   },
 
-  // legacy tech.js L3178-3199: magocracy → gov_mage:1
   {
     id: 'magocracy',
     name: '法师统治',
@@ -2177,7 +2061,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁法师统治政体（仅魔法宇宙）。法师产出 +50%，研究效率 +25%。',
   },
 
-  // legacy tech.js L3200-3225: governor → governor:1
   {
     id: 'governor_tech',
     name: '总督系统',
@@ -2193,7 +2076,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 基因科技 (Genes) =====
 
-  // legacy tech.js L4671-4695: crispr → genetics:4
   {
     id: 'crispr',
     name: 'CRISPR',
@@ -2206,7 +2088,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁 CRISPR 面板，可使用基因点进行永久升级。',
   },
 
-  // legacy tech.js L4696-4718: shotgun_sequencing → genetics:5
   {
     id: 'shotgun_sequencing',
     name: '鸟枪法测序',
@@ -2219,7 +2100,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '基因序列项目获得加速。',
   },
 
-  // legacy tech.js L4719-4741: de_novo_sequencing → genetics:6
   {
     id: 'de_novo_sequencing',
     name: '从头测序',
@@ -2232,7 +2112,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁基因资源显示。',
   },
 
-  // legacy tech.js L4742-4764: dna_sequencer → genetics:7
   {
     id: 'dna_sequencer',
     name: 'DNA 测序仪',
@@ -2245,7 +2124,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '基因序列项目自动推进。',
   },
 
-  // legacy tech.js L4765-4784: rapid_sequencing → genetics:8
   {
     id: 'rapid_sequencing',
     name: '快速测序',
@@ -2258,7 +2136,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '基因序列速度大幅提升。',
   },
 
-  // legacy tech.js L9769-9786: genetic_decay → decay:2
   {
     id: 'genetic_decay',
     name: '基因衰变',
@@ -2271,7 +2148,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '减缓基因衰变速度。',
   },
 
-  // legacy tech.js L9787-9806: stabilize_decay → decay:3
   {
     id: 'stabilize_decay',
     name: '稳定衰变',
@@ -2286,7 +2162,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 觅食科技 (Foraging) — 仅 forager 种族可用 =====
 
-  // legacy tech.js L819-838: spear → foraging:1
   {
     id: 'spear',
     name: '长矛',
@@ -2300,7 +2175,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '提升觅食效率。',
   },
 
-  // legacy tech.js L839-859: bronze_spear → foraging:2
   {
     id: 'bronze_spear',
     name: '青铜矛',
@@ -2314,7 +2188,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '进一步提升觅食效率。',
   },
 
-  // legacy tech.js L860-880: iron_spear → foraging:3
   {
     id: 'iron_spear',
     name: '铁矛',
@@ -2328,7 +2201,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '进一步提升觅食效率。',
   },
 
-  // legacy tech.js L881-901: steel_spear → foraging:4
   {
     id: 'steel_spear',
     name: '钢矛',
@@ -2342,7 +2214,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '进一步提升觅食效率。',
   },
 
-  // legacy tech.js L902-922: titanium_spear → foraging:5
   {
     id: 'titanium_spear',
     name: '钛合金矛',
@@ -2356,13 +2227,10 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '进一步提升觅食效率。',
   },
 
-  // legacy tech.js L923-943: dowsing_rod → dowsing:1
 
-  // legacy tech.js L944-963: metal_detector → dowsing:2
 
   // ===== 运输科技 (Transport) — 仅 gravity_well 种族可用 =====
 
-  // legacy tech.js L139-160: wheel → transport:1
   {
     id: 'wheel',
     name: '轮子',
@@ -2376,7 +2244,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁运输工人岗位。',
   },
 
-  // legacy tech.js L161-183: wagon → transport:2
   {
     id: 'wagon',
     name: '马车',
@@ -2390,7 +2257,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '提升运输效率。',
   },
 
-  // legacy tech.js L184-203: steam_engine → transport:3
   {
     id: 'steam_engine_transport',
     name: '蒸汽机',
@@ -2404,7 +2270,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '大幅提升运输效率。',
   },
 
-  // legacy tech.js L204-223: combustion_engine → transport:4
   {
     id: 'combustion_engine',
     name: '内燃机',
@@ -2418,7 +2283,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '进一步提升运输效率。',
   },
 
-  // legacy tech.js L224-243: hover_cart → transport:5
   {
     id: 'hover_cart',
     name: '悬浮车',
@@ -2432,7 +2296,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '大幅提升运输效率。',
   },
 
-  // legacy tech.js L244-264: osha → teamster:1
   {
     id: 'osha',
     name: '安全标准',
@@ -2446,7 +2309,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '降低运输工人压力。',
   },
 
-  // legacy tech.js L265-284: blackmarket → teamster:2
   {
     id: 'blackmarket',
     name: '黑市',
@@ -2460,7 +2322,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '运输工人产生额外金钱收入。',
   },
 
-  // legacy tech.js L285-304: pipelines → teamster:3
   {
     id: 'pipelines',
     name: '管道运输',
@@ -2476,7 +2337,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 间谍科技 (Spies) =====
 
-  // legacy tech.js L3226-3248: spy → spy:1
   {
     id: 'spy',
     name: '间谍',
@@ -2489,7 +2349,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁间谍系统，可派遣间谍到其他国家。',
   },
 
-  // legacy tech.js L3249-3275: espionage → spy:2
   {
     id: 'espionage',
     name: '谍报术',
@@ -2502,7 +2361,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '间谍成功率提升，解锁更多间谍行动选项。',
   },
 
-  // legacy tech.js L3276-3294: spy_training → spy:3
   {
     id: 'spy_training',
     name: '间谍训练',
@@ -2515,7 +2373,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '间谍等级上限提升。',
   },
 
-  // legacy tech.js L3295-3313: spy_gadgets → spy:4
   {
     id: 'spy_gadgets',
     name: '间谍装备',
@@ -2528,7 +2385,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '间谍行动效率大幅提升。',
   },
 
-  // legacy tech.js L3314-3332: code_breakers → spy:5
   {
     id: 'code_breakers',
     name: '密码破译',
@@ -2543,7 +2399,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 堆肥科技 (Compost) — 仅 detritivore 种族可用 =====
 
-  // legacy tech.js L1060-1081: compost → compost:1
   {
     id: 'compost',
     name: '堆肥',
@@ -2557,7 +2412,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁堆肥建筑。',
   },
 
-  // legacy tech.js L1082-1101: hot_compost → compost:2
   {
     id: 'hot_compost',
     name: '高温堆肥',
@@ -2571,7 +2425,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '提升堆肥效率。',
   },
 
-  // legacy tech.js L1102-1121: mulching → compost:3
   {
     id: 'mulching',
     name: '覆盖堆肥',
@@ -2585,7 +2438,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '进一步提升堆肥效率。',
   },
 
-  // legacy tech.js L1122-1140: adv_mulching → compost:4
   {
     id: 'adv_mulching',
     name: '高级覆盖堆肥',
@@ -2601,7 +2453,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 禁食科技 (Fasting) — 仅 fasting 种族可用 =====
 
-  // legacy tech.js L4526-4548: devilish_dish → dish:1
   {
     id: 'devilish_dish',
     name: '恶魔料理',
@@ -2615,7 +2466,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁恶魔料理研究。',
   },
 
-  // legacy tech.js L4549-4569: hell_oven → dish:2
   {
     id: 'hell_oven',
     name: '地狱烤炉',
@@ -2629,7 +2479,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁地狱烤炉建筑。',
   },
 
-  // legacy tech.js L4570-4591: preparation_methods → dish:5
   {
     id: 'preparation_methods',
     name: '料理技法',
@@ -2643,7 +2492,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁灵魂浸泡器和生命注入器建筑。',
   },
 
-  // legacy tech.js L4592-4615: final_ingredient → dish_reset:2
   {
     id: 'final_ingredient',
     name: '最终食材',
@@ -2659,7 +2507,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 献祭科技 (Sacrifice) — 仅 cannibalize 种族可用 =====
 
-  // legacy tech.js L7271-7291: ceremonial_dagger → sacrifice:1
   {
     id: 'ceremonial_dagger',
     name: '仪式匕首',
@@ -2673,7 +2520,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁献祭系统。',
   },
 
-  // legacy tech.js L7292-7311: last_rites → sacrifice:2
   {
     id: 'last_rites',
     name: '临终仪式',
@@ -2687,7 +2533,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '献祭效果提升。',
   },
 
-  // legacy tech.js L7312-7331: ancient_infusion → sacrifice:3
   {
     id: 'ancient_infusion',
     name: '古老灌注',
@@ -2703,7 +2548,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 奴隶科技 (Slaves) — 仅 slaver 种族可用 =====
 
-  // legacy tech.js L7221-7245: slave_pens → slaves:1
   {
     id: 'slave_pens',
     name: '奴隶围栏',
@@ -2717,7 +2561,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁奴隶围栏建筑，可俘获奴隶。',
   },
 
-  // legacy tech.js L7246-7269: slave_market → slaves:2
   {
     id: 'slave_market',
     name: '奴隶市场',
@@ -2733,7 +2576,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 超自然科技 (Paranormal) — 仅 wish 种族可用 =====
 
-  // legacy tech.js L595-624: minor_wish → wish:1
   {
     id: 'minor_wish',
     name: '小愿望',
@@ -2747,7 +2589,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁愿望系统。',
   },
 
-  // legacy tech.js L625-645: major_wish → wish:2
   {
     id: 'major_wish',
     name: '大愿望',
@@ -2763,7 +2604,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 灵魂科技 (Souls) — 仅 soul_eater 种族可用 =====
 
-  // legacy tech.js L1038-1059: soul_well → soul_eater:1
   {
     id: 'soul_well',
     name: '灵魂之井',
@@ -2779,7 +2619,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 回收科技 (Reclaimer) — 仅 evil 种族可用 =====
 
-  // legacy tech.js L6485-6512: reclaimer → reclaimer:1
   {
     id: 'reclaimer',
     name: '回收者',
@@ -2793,11 +2632,8 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁回收者岗位和墓地建筑。',
   },
 
-  // legacy tech.js L6513-6537: shovel → reclaimer:2
 
-  // legacy tech.js L6538-6562: iron_shovel → reclaimer:3
 
-  // legacy tech.js L6563-6587: steel_shovel → reclaimer:4
   {
     id: 'steel_shovel',
     name: '钢铲',
@@ -2811,7 +2647,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '进一步提升回收效率。',
   },
 
-  // legacy tech.js L6588-6612: titanium_shovel → reclaimer:5
   {
     id: 'titanium_shovel',
     name: '钛铲',
@@ -2825,7 +2660,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '进一步提升回收效率。',
   },
 
-  // legacy tech.js L6613-6637: alloy_shovel → reclaimer:6
   {
     id: 'alloy_shovel',
     name: '合金铲',
@@ -2839,7 +2673,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '进一步提升回收效率。',
   },
 
-  // legacy tech.js L6638-6662: mythril_shovel → reclaimer:7
   {
     id: 'mythril_shovel',
     name: '秘银铲',
@@ -2853,7 +2686,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '进一步提升回收效率。',
   },
 
-  // legacy tech.js L6663-6688: adamantite_shovel → reclaimer:8
   {
     id: 'adamantite_shovel',
     name: '精金铲',
@@ -2869,7 +2701,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 恒星引擎科技 (Stellar Engine) =====
 
-  // legacy tech.js L5145-5165: shields → high_tech:14
   {
     id: 'shields',
     name: '护盾',
@@ -2882,7 +2713,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁中子星和黑洞区域。',
   },
 
-  // legacy tech.js L9955-9974: stellar_engine → blackhole:3
   {
     id: 'stellar_engine',
     name: '恒星引擎',
@@ -2895,7 +2725,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁恒星引擎建筑。',
   },
 
-  // legacy tech.js L9975-9994: mass_ejector → blackhole:5
   {
     id: 'mass_ejector',
     name: '质量弹射器',
@@ -2908,7 +2737,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁质量弹射器建筑。',
   },
 
-  // legacy tech.js L9995-10016: asteroid_redirect → blackhole:6
   {
     id: 'asteroid_redirect',
     name: '小行星重定向',
@@ -2921,7 +2749,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁小行星重定向项目。',
   },
 
-  // legacy tech.js L10017-10037: exotic_infusion → whitehole:2
   {
     id: 'exotic_infusion',
     name: '奇异物质灌注',
@@ -2934,7 +2761,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '准备黑洞转生。',
   },
 
-  // legacy tech.js L10038-10058: infusion_check → whitehole:3
   {
     id: 'infusion_check',
     name: '灌注检查',
@@ -2947,7 +2773,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '确认黑洞转生准备。',
   },
 
-  // legacy tech.js L10059-10102: infusion_confirm → whitehole:4
   {
     id: 'infusion_confirm',
     name: '灌注确认',
@@ -2960,7 +2785,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '触发黑洞转生（大爆炸）。',
   },
 
-  // legacy tech.js L10103-10133: stabilize_blackhole → stablized:1
   {
     id: 'stabilize_blackhole',
     name: '稳定黑洞',
@@ -2975,7 +2799,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== AI 核心科技 (AI Core) =====
 
-  // legacy tech.js L5166-5185: ai_core → high_tech:15
   {
     id: 'ai_core',
     name: 'AI 核心',
@@ -2989,7 +2812,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁城堡建筑和 AI 核心技术。',
   },
 
-  // legacy tech.js L5785-5803: cement_processing → ai_core:1
   {
     id: 'cement_processing',
     name: '水泥加工',
@@ -3003,7 +2825,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '提升水泥生产效率。',
   },
 
-  // legacy tech.js L5804-5823: adamantite_processing_flier → ai_core:2
   {
     id: 'adamantite_processing_flier',
     name: '精金加工（飞行种族）',
@@ -3017,7 +2838,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '提升精金生产效率。',
   },
 
-  // legacy tech.js L5824-5843: adamantite_processing → ai_core:2
   {
     id: 'adamantite_processing',
     name: '精金加工',
@@ -3031,7 +2851,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '提升精金生产效率。',
   },
 
-  // legacy tech.js L5844-5862: graphene_processing → ai_core:3
   {
     id: 'graphene_processing',
     name: '石墨烯加工',
@@ -3044,7 +2863,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '提升石墨烯生产效率。',
   },
 
-  // legacy tech.js L5863-5883: crypto_mining → ai_core:4
   {
     id: 'crypto_mining',
     name: '加密挖矿',
@@ -3059,7 +2877,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 伊甸科技 (Edenic) =====
 
-  // legacy tech.js L14400-14421: asphodel_flowers → asphodel:1
   {
     id: 'asphodel_flowers',
     name: '阿斯福德尔花',
@@ -3072,7 +2889,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁阿斯福德尔收割机和阿斯福德尔粉末资源。',
   },
 
-  // legacy tech.js L14422-14442: ghost_traps → asphodel:2
   {
     id: 'ghost_traps',
     name: '幽灵陷阱',
@@ -3085,7 +2901,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁灵质处理器建筑。',
   },
 
-  // legacy tech.js L15065-15086: spirit_syphon → isle:4
   {
     id: 'spirit_syphon',
     name: '灵魂虹吸',
@@ -3098,7 +2913,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁灵魂真空建筑。',
   },
 
-  // legacy tech.js L15087-15107: spirit_capacitor → isle:5
   {
     id: 'spirit_capacitor',
     name: '灵魂电容器',
@@ -3111,7 +2925,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁灵魂电池建筑。',
   },
 
-  // legacy tech.js L15108-15127: suction_force → isle:6
   {
     id: 'suction_force',
     name: '吸力',
@@ -3124,7 +2937,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '提升灵魂吸取效率。',
   },
 
-  // legacy tech.js L15128-15148: soul_compactor → isle:7
   {
     id: 'soul_compactor',
     name: '灵魂压缩机',
@@ -3137,7 +2949,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁灵魂压缩机建筑。',
   },
 
-  // legacy tech.js L15149-15169: tomb → palace:3
   {
     id: 'tomb',
     name: '陵墓',
@@ -3150,7 +2961,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁陵墓建筑。',
   },
 
-  // legacy tech.js L15170-15190: energy_drain → palace:5
   {
     id: 'energy_drain',
     name: '能量汲取',
@@ -3163,7 +2973,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁导管建筑。',
   },
 
-  // legacy tech.js L15191-15211: divine_infuser → palace:6
   {
     id: 'divine_infuser',
     name: '神圣注入器',
@@ -3178,7 +2987,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 远古科技 (Eldritch) — 仅 unfathomable/psychic 种族可用 =====
 
-  // legacy tech.js L530-550: captive_housing → unfathomable:1
   {
     id: 'captive_housing',
     name: '俘虏住房',
@@ -3192,7 +3000,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁俘虏住房建筑。',
   },
 
-  // legacy tech.js L551-571: torture → unfathomable:2
   {
     id: 'torture',
     name: '酷刑',
@@ -3206,7 +3013,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁酷刑师岗位。',
   },
 
-  // legacy tech.js L572-594: thrall_quarters → unfathomable:3
   {
     id: 'thrall_quarters',
     name: '奴仆宿舍',
@@ -3220,7 +3026,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '提升奴仆容量。',
   },
 
-  // legacy tech.js L649-675: psychic_energy → psychic:1
   {
     id: 'psychic_energy',
     name: '心灵能量',
@@ -3234,7 +3039,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁心灵能量系统。',
   },
 
-  // legacy tech.js L676-700: psychic_attack → psychic:2
   {
     id: 'psychic_attack',
     name: '心灵攻击',
@@ -3248,7 +3052,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁心灵攻击能力。',
   },
 
-  // legacy tech.js L701-724: psychic_finance → psychic:3
   {
     id: 'psychic_finance',
     name: '心灵金融',
@@ -3262,7 +3065,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁心灵金融能力。',
   },
 
-  // legacy tech.js L725-753: psychic_channeling → psychic:4
   {
     id: 'psychic_channeling',
     name: '心灵引导',
@@ -3276,7 +3078,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '提升心灵能量效率。',
   },
 
-  // legacy tech.js L753-776: psychic_mastery → psychic:5
   {
     id: 'psychic_mastery',
     name: '心灵精通',
@@ -3290,7 +3091,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '大幅提升心灵能量效率。',
   },
 
-  // legacy tech.js L776-799: psychic_ascension → psychic:6
   {
     id: 'psychic_ascension',
     name: '心灵升华',
@@ -3304,7 +3104,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁心灵升华能力。',
   },
 
-  // legacy tech.js L799-820: psychic_potential → psychic:7
   {
     id: 'psychic_potential',
     name: '心灵潜能',
@@ -3320,7 +3119,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 仙女座科技 (Andromeda) =====
 
-  // legacy tech.js L10590-10609: xeno_linguistics → xeno:2
   {
     id: 'xeno_linguistics',
     name: '异星语言学',
@@ -3333,7 +3131,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁戈登区域。',
   },
 
-  // legacy tech.js L10634-10657: cultural_exchange → xeno:6
   {
     id: 'cultural_exchange',
     name: '文化交流',
@@ -3346,7 +3143,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁宿舍和研讨会建筑。',
   },
 
-  // legacy tech.js L10677-10699: xeno_gift → xeno:8
   {
     id: 'xeno_gift',
     name: '异星礼物',
@@ -3359,7 +3155,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁领事馆建筑和外星区域。',
   },
 
-  // legacy tech.js L10700-10719: industrial_partnership → xeno:10
   {
     id: 'industrial_partnership',
     name: '工业合作',
@@ -3372,7 +3167,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁玻璃合金工厂建筑。',
   },
 
-  // legacy tech.js L10720-10738: embassy_housing → xeno:11
   {
     id: 'embassy_housing',
     name: '大使馆住房',
@@ -3385,7 +3179,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '提升大使馆住房容量。',
   },
 
-  // legacy tech.js L10761-10780: defense_platform → stargate:6
   {
     id: 'defense_platform',
     name: '防御平台',
@@ -3400,7 +3193,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 仙女座舰船科技 (Andromeda Ships) =====
 
-  // legacy tech.js L10781-10800: scout_ship → andromeda:1
   {
     id: 'scout_ship',
     name: '侦察舰',
@@ -3413,7 +3205,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁侦察舰建筑。',
   },
 
-  // legacy tech.js L10801-10820: corvette_ship → andromeda:2
   {
     id: 'corvette_ship',
     name: '护卫舰',
@@ -3426,7 +3217,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁护卫舰建筑。',
   },
 
-  // legacy tech.js L10821-10841: frigate_ship → andromeda:3
   {
     id: 'frigate_ship',
     name: '驱逐舰',
@@ -3439,7 +3229,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁驱逐舰建筑。',
   },
 
-  // legacy tech.js L10842-10864: cruiser_ship → andromeda:4
   {
     id: 'cruiser_ship',
     name: '巡洋舰',
@@ -3452,7 +3241,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁巡洋舰建筑和外星区域。',
   },
 
-  // legacy tech.js L10865-10885: dreadnought → andromeda:5
   {
     id: 'dreadnought',
     name: '无畏舰',
@@ -3465,7 +3253,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁无畏舰建筑。',
   },
 
-  // legacy tech.js L10886-10905: ship_dock → gateway:4
   {
     id: 'ship_dock',
     name: '船坞',
@@ -3480,7 +3267,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
 
   // ===== 太空军事化科技 (Space Militarization) =====
 
-  // legacy tech.js L11816-11836: operating_base → enceladus:4
   {
     id: 'operating_base',
     name: '作战基地',
@@ -3494,7 +3280,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁作战基地建筑。',
   },
 
-  // legacy tech.js L11837-11857: munitions_depot → enceladus:5
   {
     id: 'munitions_depot',
     name: '弹药库',
@@ -3508,7 +3293,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁弹药库建筑。',
   },
 
-  // legacy tech.js L11858-11880: fob → triton:2
   {
     id: 'fob',
     name: '前沿作战基地',
@@ -3522,7 +3306,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁前沿作战基地建筑。',
   },
 
-  // legacy tech.js L12860-12879: shipyard → shipyard:1
   {
     id: 'shipyard',
     name: '船坞',
@@ -3536,7 +3319,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁船坞建筑。',
   },
 
-  // legacy tech.js L12880-12900: ship_lasers → syard_weapon:2
   {
     id: 'ship_lasers',
     name: '舰载激光',
@@ -3550,7 +3332,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '提升舰船武器威力。',
   },
 
-  // legacy tech.js L12901-12921: pulse_lasers → syard_weapon:3
   {
     id: 'pulse_lasers',
     name: '脉冲激光',
@@ -3564,7 +3345,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '进一步提升舰船武器威力。',
   },
 
-  // legacy tech.js L12922-12942: ship_plasma → syard_weapon:4
   {
     id: 'ship_plasma',
     name: '舰载等离子',
@@ -3578,7 +3358,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '大幅提升舰船武器威力。',
   },
 
-  // legacy tech.js L12943-12963: ship_phaser → syard_weapon:5
   {
     id: 'ship_phaser',
     name: '舰载相位器',
@@ -3592,7 +3371,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '进一步提升舰船武器威力。',
   },
 
-  // legacy tech.js L12964-12984: ship_disruptor → syard_weapon:6
   {
     id: 'ship_disruptor',
     name: '舰载干扰器',
@@ -3606,7 +3384,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '大幅提升舰船武器威力。',
   },
 
-  // legacy tech.js L12985-13004: destroyer_ship → syard_class:3
   {
     id: 'destroyer_ship',
     name: '驱逐舰',
@@ -3620,7 +3397,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁驱逐舰建造。',
   },
 
-  // legacy tech.js L13005-13025: cruiser_ship_tp → syard_class:4
   {
     id: 'cruiser_ship_tp',
     name: '巡洋舰',
@@ -3634,7 +3410,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁巡洋舰建造。',
   },
 
-  // legacy tech.js L13026-13045: h_cruiser_ship → syard_class:5
   {
     id: 'h_cruiser_ship',
     name: '重巡洋舰',
@@ -3648,7 +3423,6 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
     effect: '解锁重巡洋舰建造。',
   },
 
-  // legacy tech.js L13046-13060: dreadnought_ship → syard_class:6
   {
     id: 'dreadnought_ship',
     name: '无畏舰',
@@ -4121,6 +3895,14 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
   // Womling
   { id: 'weasels', name: '鼬鼠', description: '调查红色行星上的鼬鼠。', category: 'womling', era: 'Tauceti', reqs: { tau_red: 2 }, condition: (state) => state.race.truepath !== undefined, grant: ['tau_red', 3], costs: { Knowledge: 6250000 }, effect: '确认当地智慧生命的活动。' },
   { id: 'jeff', name: 'Jeff', description: '进一步研究 Womling 社会。', category: 'womling', era: 'Tauceti', reqs: { tau_red: 3 }, condition: (state) => state.race.truepath !== undefined, grant: ['tau_red', 4], costs: { Knowledge: 6380000 }, effect: '解锁与 Womling 建立关系的选择。' },
+  { id: 'womling_fun', name: 'Womling 娱乐', description: '为 Womling 提供娱乐与消遣。', category: 'womling', era: 'Tauceti', reqs: { tau_red: 5 }, condition: (state) => state.race.truepath !== undefined, grant: ['tau_red', 6], costs: { Knowledge: 6650000 }, effect: '解锁 Womling 娱乐设施。' },
+  { id: 'womling_lab', name: 'Womling 实验室', description: '与 Womling 合作建立研究设施。', category: 'womling', era: 'Tauceti', reqs: { tau_red: 6 }, condition: (state) => state.race.truepath !== undefined, grant: ['tau_red', 7], costs: { Knowledge: 6900000 }, effect: '解锁 Womling 实验室与 Womling 科技研究。' },
+  { id: 'womling_mining', name: 'Womling 采矿', description: '学习 Womling 的采矿技术。', category: 'womling', era: 'Tauceti', reqs: { womling_tech: 1 }, condition: (state) => state.race.truepath !== undefined, grant: ['womling_mining', 1], costs: { Knowledge: 7100000 }, effect: 'Womling 矿场产出 +15%。' },
+  { id: 'womling_firstaid', name: 'Womling 急救', description: '为 Womling 提供医疗支持。', category: 'womling', era: 'Tauceti', reqs: { womling_tech: 2 }, condition: (state) => state.race.truepath !== undefined, grant: ['womling_firstaid', 1], costs: { Knowledge: 7350000 }, effect: 'Womling 伤员恢复更快。' },
+  { id: 'womling_logistics', name: 'Womling 物流', description: '让 Womling 接管轨道平台的后勤。', category: 'womling', era: 'Tauceti', reqs: { womling_tech: 3 }, condition: (state) => state.race.truepath !== undefined, grant: ['womling_logistics', 1], costs: { Knowledge: 7650000 }, effect: '每座红星轨道平台提供 2.5 点支援（原为 2）。' },
+  { id: 'womling_farming', name: 'Womling 耕作', description: '改良 Womling 的耕作方式。', category: 'womling', era: 'Tauceti', reqs: { womling_tech: 5 }, condition: (state) => state.race.truepath !== undefined, grant: ['womling_pop', 1], costs: { Knowledge: 8200000 }, effect: '每名 Womling 农夫可多供养人口。' },
+  { id: 'womling_housing', name: 'Womling 住房', description: '扩建 Womling 村庄。', category: 'womling', era: 'Tauceti', reqs: { womling_tech: 6, womling_pop: 1 }, condition: (state) => state.race.truepath !== undefined, grant: ['womling_pop', 2], costs: { Knowledge: 8500000 }, effect: '每座村庄容纳更多 Womling。' },
+  { id: 'womling_recycling', name: 'Womling 回收', description: '让 Womling 负责物资回收。', category: 'womling', era: 'Tauceti', reqs: { womling_tech: 8 }, condition: (state) => state.race.truepath !== undefined, grant: ['womling_recycling', 1], costs: { Knowledge: 9550000 }, effect: '降低 Tau 制造成本。' },
   { id: 'womling_unlock', name: 'Womling 信号', description: '复制器捕获到红色行星的 Womling 信号。', category: 'womling', era: 'Tauceti', reqs: { replicator: 1 }, condition: (state) => state.race.truepath !== undefined && state.race.lone_survivor !== undefined, grant: ['tau_red', 4], costs: { Knowledge: 6500000 }, effect: '恢复红星轨道平台并解锁 Womling 接触。' },
 
   // 外星旅游
@@ -4139,6 +3921,9 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
   { id: 'elerium_extraction', name: '埃勒里提取', description: '提取埃勒里资源。', category: 'mining', era: '太阳系', reqs: { kuiper: 1 }, condition: (state) => state.race.truepath !== undefined, grant: ['kuiper', 2], costs: { Knowledge: 2500000, Orichalcum: 100000, Cipher: 12000 }, effect: '提升埃勒里提取效率。' },
   { id: 'graphene_tp', name: '石墨烯（真相之路）', description: '生产石墨烯。', category: 'crafting', era: '太阳系', reqs: { titan: 5 }, condition: (state) => state.race.truepath !== undefined, grant: ['graphene', 1], costs: { Knowledge: 640000, Adamantite: 25000 }, effect: '解锁石墨烯生产。' },
   { id: 'iridium_smelting', name: '铱冶炼', description: '冶炼铱金属。', category: 'mining', era: '太阳系', reqs: { m_smelting: 1, graphene: 1 }, condition: (state) => state.race.truepath !== undefined, grant: ['m_smelting', 2], costs: { Knowledge: 825000, Graphene: 125000 }, effect: '解锁铱冶炼。' },
+  { id: 'reinforced_shelving', name: '加固货架', description: '为深层仓储加固货架。', category: 'storage', era: '太阳系', reqs: { graphene: 1, titan: 5 }, condition: (state) => state.race.truepath !== undefined, grant: ['shelving', 1], costs: { Knowledge: 850000, Adamantite: 350000, Graphene: 250000 }, effect: '仓库中的重货存储量翻倍。' },
+  { id: 'garage_shelving', name: '车库货架', description: '在小行星车库中安装重型货架。', category: 'storage', era: '太阳系', reqs: { shelving: 1, quantium: 1 }, condition: (state) => state.race.truepath !== undefined, grant: ['shelving', 2], costs: { Knowledge: 1250000, Quantium: 75000 }, effect: '车库中的重货存储量 ×3。' },
+  { id: 'warehouse_shelving', name: '仓库货架', description: '为土卫六仓库加装货架。', category: 'storage', era: '太阳系', reqs: { shelving: 2, quantium: 1, outer: 4 }, condition: (state) => state.race.truepath !== undefined, grant: ['shelving', 3], costs: { Knowledge: 2250000, Quantium: 1000000, Cipher: 25000 }, effect: '所有货架仓储再 +50%。' },
   { id: 'long_range_probes', name: '远程探测器', description: '发射远程探测器。', category: 'space_exploration', era: '太阳系', reqs: { outer: 5 }, grant: ['outer', 6], costs: { Knowledge: 3000000 }, effect: '解锁远程探测。' },
   { id: 'mass_relay', name: '质量中继器', description: '建造质量中继器。', category: 'space_exploration', era: '太阳系', reqs: { outer: 6 }, grant: ['outer', 7], costs: { Knowledge: 4000000 }, effect: '解锁质量中继器。' },
   { id: 'photon_engine', name: '光子引擎', description: '研发光子引擎。', category: 'space_militarization', era: '太阳系', reqs: { syard_engine: 1 }, grant: ['syard_engine', 2], costs: { Knowledge: 500000 }, effect: '解锁光子引擎。' },
@@ -4279,6 +4064,14 @@ const RAW_BASIC_TECHS: TechDefinition[] = [
   // ===== AI/Tech 补充 =====
 
   { id: 'synthetic_life', name: '合成生命', description: '创造合成生命。', category: 'science', era: '太阳系', reqs: { titan_ai_core: 2 }, condition: (state) => state.race.truepath !== undefined, grant: ['titan_ai_core', 3], costs: { Knowledge: 4000000, Cipher: 75000 }, effect: '解锁合成生命技术。' },
+  { id: 'decode_virus', name: '破解病毒', description: '分析瘟疫的遗传结构。', category: 'plague', era: 'Tauceti', reqs: { focus_cure: 1 }, condition: (state) => state.race.truepath !== undefined, grant: ['focus_cure', 2], costs: { Knowledge: 9000000 }, effect: '用传染病实验室推进治愈研究。' },
+  { id: 'vaccine_campaign', name: '疫苗战役', description: '为全体市民接种疫苗。', category: 'plague', era: 'Tauceti', reqs: { focus_cure: 3 }, condition: (state) => state.race.truepath !== undefined, grant: ['focus_cure', 4], costs: { Knowledge: 9250000 }, effect: '用医院（人工种族用军营）推进疫苗接种进度。' },
+  { id: 'vax_strat1', name: '疫苗接种策略：优先', description: '优先为高风险人群接种。', category: 'plague', era: 'Tauceti', reqs: { focus_cure: 5 }, condition: (state) => state.race.truepath !== undefined, grant: ['focus_cure', 6], costs: { Knowledge: 9500000 }, effect: '疫苗推进速度大幅提升。' },
+  { id: 'vax_strat2', name: '疫苗接种策略：快速', description: '加速接种流程。', category: 'plague', era: 'Tauceti', reqs: { focus_cure: 5 }, condition: (state) => state.race.truepath !== undefined, grant: ['focus_cure', 6], costs: { Knowledge: 9500000 }, effect: '疫苗推进速度大幅提升。' },
+  { id: 'vax_strat3', name: '疫苗接种策略：稳妥', description: '稳步推进接种。', category: 'plague', era: 'Tauceti', reqs: { focus_cure: 5 }, condition: (state) => state.race.truepath !== undefined, grant: ['focus_cure', 6], costs: { Knowledge: 9500000 }, effect: '疫苗推进速度提升。' },
+  { id: 'vax_strat4', name: '疫苗接种策略：保守', description: '以小批量方式推进接种。', category: 'plague', era: 'Tauceti', reqs: { focus_cure: 5 }, condition: (state) => state.race.truepath !== undefined, grant: ['focus_cure', 6], costs: { Knowledge: 9500000 }, effect: '疫苗推进速度提升。' },
+  { id: 'cloning', name: '克隆技术', description: '以克隆方式补充人口。', category: 'housing', era: 'Tauceti', reqs: { focus_cure: 7 }, condition: (state) => state.race.truepath !== undefined, grant: ['cloning', 1], costs: { Knowledge: 9750000 }, effect: '解锁克隆设施。' },
+  { id: 'clone_degradation', name: '克隆退化', description: '研究克隆体的退化问题。', category: 'progress', era: 'Tauceti', reqs: { cloning: 1 }, condition: (state) => state.race.truepath !== undefined, grant: ['cloning', 2], costs: { Knowledge: 10000000 }, effect: '完成克隆技术研究。' },
   { id: 'digital_paradise', name: '数字天堂', description: '创造数字天堂。', category: 'science', era: 'Tauceti', reqs: { cloning: 2 }, condition: (state) => state.race.truepath !== undefined, grant: ['matrix', 1], costs: { Knowledge: 10500000, Cipher: 200000 }, effect: '解锁数字天堂。' },
 
   // ===== 星际补充 =====

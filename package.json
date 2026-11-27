@@ -1,6 +1,6 @@
 {
   "name": "evozen",
-  "version": "0.9.9",
+  "version": "0.10.0",
   "description": "EvoZen",
   "private": true,
   "workspaces": [
@@ -20,9 +20,9 @@
   "license": "MPL-2.0",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "eslint": "^10.5.0",
-    "eslint-plugin-vue": "^10.9.2",
-    "globals": "^17.6.0",
-    "typescript-eslint": "^8.61.0"
+    "eslint": "^10.15.0",
+    "eslint-plugin-vue": "^10.12.1",
+    "globals": "^17.14.0",
+    "typescript-eslint": "^8.74.0"
   }
 }

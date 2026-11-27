@@ -20,6 +20,7 @@ import { swissKnife } from './tech.js';
 import { vacuumCollapse } from './resets.js';
 import { index, mainVue, initTabs, loadTab } from './index.js';
 import { setWeather, seasonDesc, astrologySign, astroVal } from './seasons.js';
+import { getTopChange } from './wiki/change.js';
 import { enableDebug, updateDebugData } from './debug.js';
 
 {
@@ -193,6 +194,8 @@ if (global.queue.rename === true){
     updateQueueNames(true);
     global.queue.rename = false;
 }
+
+global.settings.sPackMsg = save.getItem('string_pack_name') ? loc(`string_pack_using`,[save.getItem('string_pack_name')]) : loc(`string_pack_none`);
 
 if (global.queue.display){
     calcQueueMax();
@@ -12983,6 +12986,9 @@ intervals['version_check'] = setInterval(function(){
         }
     });
 }, 900000);
+
+let changeLog = $(`<div class="infoBox"></div>`);
+popover('versionLog',getTopChange(changeLog),{ wide: true });
 
 if (global.race['start_cataclysm']){
     start_cataclysm();

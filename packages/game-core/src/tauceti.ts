@@ -1,10 +1,12 @@
 import type { FactoryState, GameState, JobState } from '@evozen/shared-types';
 import { applySpaceScaling } from './space';
+import { getAchievementLevel } from './achievements';
 import { getTauExplorerForDismantle, dismantleTauExplorer } from './truepath-ships';
 import { getTraitVar } from './trait-ranks';
 import { getPsychicProductionMultiplier } from './production-modifiers';
 import { getHivemindMultiplier, getToughMiningMultiplier, getWeakWorkerMultiplier } from './traits';
-import { getShrineBonus } from './magic';
+import { getMagicDarkEffect, getShrineBonus } from './magic';
+import { getPillarStorageMultiplier } from './pillars';
 import { getMinerPlanetMultiplier } from './planet-traits';
 import { checkTaucetiJumpGateCompletion, TAUCETI_JUMP_GATE_SEGMENTS } from './tauceti-progression';
 import {
@@ -40,6 +42,8 @@ export interface TaucetiStructureDefinition {
   notTrait?: string[];
   costs: Record<string, (state: GameState, count: number) => number>;
   effect: string;
+  /** 原版 effect() 依赖运行时状态时，用该函数读回展示文本。 */
+  effectFor?: (state: GameState) => string;
   implemented?: boolean;
   /** 遗迹等不可重复建造的设施仍可显示并参与运行控制。 */
   buildable?: boolean;
@@ -75,6 +79,11 @@ export function getWomlingRecycledCost(state: GameState, value: number): number 
   const level = Math.max(0, state.tech['womling_tech'] ?? 0);
   if (level <= 0 || (state.tech['womling_recycling'] ?? 0) < 1) return value;
   return value * Math.pow(state.tech['isolation'] ? 0.97 : 0.98, level);
+}
+
+/** 原版中与数量无关的固定费用（例如蹄族住房的马蹄铁）。 */
+function flatTaucetiCost(condition: (state: GameState) => boolean, amount: number) {
+  return (state: GameState) => (condition(state) ? amount : 0);
 }
 
 function recycledTaucetiCost(base: number, mult: number) {
@@ -314,45 +323,71 @@ export const TAUCETI_STRUCTURES: TaucetiStructureDefinition[] = [
     support: { pool: 'home', amount: -1 },
   },
   {
-    id: 'tau_home_base',
-    region: 'tau_home',
-    name: '前哨基地',
-    description: '在 Tauceti 系统建立前哨基地。',
-    reqs: { tau_home: 1 },
-    costs: {
-      Money: taucetiCost(5000000, 1.2),
-      Adamantite: taucetiCost(500000, 1.2),
-      Stanene: taucetiCost(300000, 1.2),
-    },
-    effect: '每座需要 30MW 电力；提供 Tauceti 家园支援。',
-    powerCost: 30,
-    support: { pool: 'home', amount: 3 },
-  },
-  {
     id: 'tau_housing',
     region: 'tau_home',
-    name: '殖民住房',
-    description: '建造殖民住房容纳移民。',
-    reqs: { tau_home: 2 },
+    name: 'Tau 殖民住房',
+    description: '为 Tau 家园的殖民者提供住所。',
+    reqs: { housing: 1, isolation: 1 },
+    path: 'truepath',
+    implemented: true,
+    tracksOn: false,
+    condition: (state) => !state.race['lone_survivor'],
     costs: {
-      Money: taucetiCost(3000000, 1.18),
-      Bolognium: taucetiCost(200000, 1.18),
-      Orichalcum: taucetiCost(100000, 1.18),
+      Money: taucetiCost(150_000, 1.15),
+      Lumber: conditionalTaucetiCost(
+        (state) => !state.race['kindling_kindred'] && !state.race['smoldering'],
+        125_000,
+        1.25,
+      ),
+      Stone: conditionalTaucetiCost((state) => Boolean(state.race['kindling_kindred']), 125_000, 1.25),
+      Chrysotile: conditionalTaucetiCost((state) => Boolean(state.race['smoldering']), 50_000, 1.25),
+      Horseshoe: flatTaucetiCost(
+        (state) => Boolean(state.race['hooved']) && Boolean(state.resource['Horseshoe']),
+        1,
+      ),
     },
-    effect: '提供人口容量。',
+    effect: '每座提供 1 点人口容量。',
+    effectFor: (state) => {
+      const pop = getTaucetiHousingCitizens(state);
+      return state.race['sappy']
+        ? `人口上限 +${pop}；树液种族额外提供 +2.5% Grove。`
+        : `人口上限 +${pop}`;
+    },
   },
   {
-    id: 'tau_laboratory',
+    id: 'tauceti_casino',
     region: 'tau_home',
-    name: '研究实验室',
-    description: '建造研究实验室推进科学。',
-    reqs: { tau_home: 3 },
+    name: 'Tau 赌场',
+    description: '为 Tau 家园的殖民者提供娱乐与博彩收入。',
+    reqs: { gambling: 1, isolation: 1 },
+    path: 'truepath',
+    implemented: true,
     costs: {
-      Money: taucetiCost(6000000, 1.18),
-      Vitreloy: taucetiCost(200000, 1.18),
-      Orichalcum: taucetiCost(150000, 1.18),
+      Money: taucetiCost(1_450_000, 1.35),
+      Furs: taucetiCost(95_000, 1.35),
+      Cement: taucetiCost(120_000, 1.35),
+      // 原版 wom_recycle(55000)：Womling 回收科技按路线折扣基数后再按 1.35 递增。
+      Plywood: recycledTaucetiCost(55_000, 1.35),
     },
-    effect: '提供知识加成。',
+    effect: '通电后提供赌场收入、人口上限与岗位。',
+    effectFor: (state) => {
+      const citizens = getTaucetiCasinoCitizens(state);
+      return `每座通电：赌场收入 + 现金库上限，人口上限 +${citizens}`
+        + '；研究剧院且非无乐种族时提供 1 个艺人岗位，隔离路线另提供 1 个银行家岗位。';
+    },
+    powerCost: 2,
+  },
+  {
+    id: 'cloning_facility',
+    region: 'tau_home',
+    name: '克隆设施',
+    description: '以克隆方式补充 Tau 家园人口，每次消耗随当前人口递增。',
+    reqs: { cloning: 1 },
+    path: 'truepath',
+    implemented: true,
+    buildable: false,
+    costs: {},
+    effect: '提供「克隆市民」操作：消耗资源并把物种人口 +1，上限受人口上限限制。',
   },
   {
     id: 'infectious_disease_lab',
@@ -374,18 +409,25 @@ export const TAUCETI_STRUCTURES: TaucetiStructureDefinition[] = [
     support: { pool: 'home', amount: -1 },
   },
   {
-    id: 'tau_pylon',
+    id: 'pylon',
     region: 'tau_home',
-    name: '尖塔',
-    description: '建造魔法尖塔（仅魔法宇宙）。',
-    reqs: { tau_home: 5 },
-    condition: (state) => state.race.universe === 'magic',
+    name: 'Tau 尖塔',
+    description: '在 Tau 家园建立魔法尖塔，产出法力并扩展法力上限。',
+    reqs: { magic: 2, isolation: 1 },
+    path: 'truepath',
+    implemented: true,
+    tracksOn: false,
     costs: {
-      Mana: taucetiCost(5000, 1.15),
-      Knowledge: taucetiCost(5000000, 1.15),
-      Crystal: taucetiCost(100000, 1.15),
+      Money: taucetiCost(50, 1.48),
+      Stone: taucetiCost(100, 1.42),
+      Crystal: (state, count) => Math.max(0, taucetiCost(8, 1.42)(state, count) - 3),
     },
-    effect: '提供魔法加成。',
+    effect: '每座产出 0.0125 法力/秒（受黑暗加成）并提供 +2 法力上限。',
+    effectFor: (state) => {
+      const mana = +(0.0125 * getMagicDarkEffect(state)).toFixed(4);
+      const cap = Math.round(2 * getPillarStorageMultiplier(state));
+      return `每座提供 ${mana} 法力/秒与 +${cap} 法力上限。`;
+    },
   },
 
   // ===== tau_red — 红色行星区域 =====
@@ -463,6 +505,51 @@ export const TAUCETI_STRUCTURES: TaucetiStructureDefinition[] = [
     support: { pool: 'red', amount: -1 },
   },
   {
+    id: 'womling_fun',
+    region: 'tau_red',
+    name: 'Womling 娱乐设施',
+    description: '消耗红星支援，为 Womling 提供娱乐并提升士气。',
+    reqs: { tau_red: 6 },
+    path: 'truepath',
+    implemented: true,
+    costs: {
+      Money: taucetiCost(3_800_000, 1.28),
+      Lumber: taucetiCost(500_000, 1.28),
+      Stone: taucetiCost(500_000, 1.28),
+      Food: conditionalTaucetiCost((state) => Boolean(state.race['womling_friend']), 175_000, 1.28),
+      Water: conditionalTaucetiCost((state) => Boolean(state.race['womling_friend']), 3_500, 1.28),
+      Furs: conditionalTaucetiCost(
+        (state) => Boolean(state.race['womling_lord']) || Boolean(state.race['womling_god']),
+        835_000,
+        1.28,
+      ),
+      Copper: conditionalTaucetiCost((state) => Boolean(state.race['womling_lord']), 1_125_000, 1.28),
+      Alloy: conditionalTaucetiCost((state) => Boolean(state.race['womling_god']), 656_000, 1.28),
+    },
+    effect: '每座消耗 1 点红星支援，提升 Womling 士气。',
+    effectFor: (state) => `每座消耗 1 点红星支援，Womling 士气 +${getWomlingFunValue(state)}。`,
+    support: { pool: 'red', amount: -1 },
+  },
+  {
+    id: 'womling_lab',
+    region: 'tau_red',
+    name: 'Womling 实验室',
+    description: '以红星支援维持的研究设施，雇佣 Womling 学者推进 Womling 科技。',
+    reqs: { tau_red: 7 },
+    path: 'truepath',
+    implemented: true,
+    costs: {
+      Money: taucetiCost(65_000_000, 1.28),
+      Elerium: taucetiCost(1_200, 1.28),
+      Orichalcum: taucetiCost(2_500_000, 1.28),
+      Unobtainium: taucetiCost(10_000, 1.28),
+      Quantium: recycledTaucetiCost(95_000, 1.28),
+    },
+    effect: '每座消耗 1 点红星支援并安排 1 名 Womling 学者。',
+    effectFor: (state) => `每座消耗 1 点红星支援并安排 1 名 Womling 学者，每人提供 ${getWomlingLabKnowledgePerScientist(state)} 知识上限，并按日推进 Womling 科技研究。`,
+    support: { pool: 'red', amount: -1 },
+  },
+  {
     id: 'womling_mine',
     region: 'tau_red',
     name: 'Womling 矿场',
@@ -480,81 +567,15 @@ export const TAUCETI_STRUCTURES: TaucetiStructureDefinition[] = [
   },
 
   // ===== tau_roid — 小行星带区域 =====
-  {
-    id: 'tau_roid_miner',
-    region: 'tau_roid',
-    name: '小行星矿工',
-    description: '部署小行星矿工。',
-    reqs: { tau_roid: 1 },
-    costs: {
-      Money: taucetiCost(3000000, 1.18),
-      Stanene: taucetiCost(200000, 1.18),
-      Graphene: taucetiCost(100000, 1.18),
-    },
-    effect: '提供小行星采矿能力。',
-  },
-  {
-    id: 'tau_roid_station',
-    region: 'tau_roid',
-    name: '小行星站',
-    description: '建造小行星站。',
-    reqs: { tau_roid: 2 },
-    costs: {
-      Money: taucetiCost(5000000, 1.2),
-      Adamantite: taucetiCost(300000, 1.2),
-      Stanene: taucetiCost(200000, 1.2),
-    },
-    effect: '提供小行星带支援。',
-  },
+  // gas_contest2 / alien_station_survey / alien_station / alien_space_station /
+  // matrioshka_brain / ignition_device / ignite_gas_giant。逐座审计后再开放。
 
-  // ===== tau_gas — 气态巨行星区域 =====
-  {
-    id: 'tau_gas_mining',
-    region: 'tau_gas',
-    name: '气体采集站',
-    description: '建造气体采集站。',
-    reqs: { tau_gas: 1 },
-    costs: {
-      Money: taucetiCost(4000000, 1.18),
-      Stanene: taucetiCost(250000, 1.18),
-      Graphene: taucetiCost(150000, 1.18),
-    },
-    effect: '提供气体采集能力。',
-  },
-  {
-    id: 'tau_gas_storage',
-    region: 'tau_gas',
-    name: '气体储存站',
-    description: '建造气体储存站。',
-    reqs: { tau_gas: 2 },
-    costs: {
-      Money: taucetiCost(3000000, 1.18),
-      Stanene: taucetiCost(200000, 1.18),
-      Graphene: taucetiCost(100000, 1.18),
-    },
-    effect: '提供气体存储能力。',
-  },
 
-  // ===== tau_star — 恒星区域 =====
-  {
-    id: 'tau_star_collector',
-    region: 'tau_star',
-    name: '恒星收集器',
-    description: '建造恒星收集器。',
-    reqs: { tau_star: 1 },
-    costs: {
-      Money: taucetiCost(8000000, 1.2),
-      Orichalcum: taucetiCost(200000, 1.2),
-      Vitreloy: taucetiCost(150000, 1.2),
-    },
-    effect: '每座需要 50MW 电力；提供恒星能量。',
-    powerCost: 50,
-  },
   {
     id: 'tau_goe_facility',
     region: 'tau_star',
     name: '伊甸园设施',
-    description: '建造伊甸园设施。',
+    description: '建造伊甸园设施（近似定义，待按原版核对）。',
     reqs: { eden: 2 },
     costs: {
       Money: taucetiCost(10000000, 1.2),
@@ -661,6 +682,63 @@ export function runTaucetiMission(state: GameState, missionId: TaucetiMissionDef
   return true;
 }
 
+/** 克隆一名市民的成本；随当前人口指数增长（legacy truepath.js L2019-2024）。 */
+export function getCloneCitizenCost(state: GameState): Record<string, number> | null {
+  if ((state.tech['cloning'] ?? 0) < 1) return null;
+  const highPop = Boolean(state.race['high_pop']);
+  const scale = jobScaleValue(state, 1);
+  const pop = Math.max(0, state.resource[state.race.species]?.amount ?? 0);
+  const mult = Math.max(highPop ? 1.01 : 1.02, highPop ? 1.003 : 1.005);
+  const base = Math.round((highPop ? 100_000 : 125_000) / scale);
+  const costs: Record<string, number> = {
+    Money: Math.round(base * Math.pow(mult, pop)),
+  };
+  if (state.race['artifical'] && !state.race['deconstructor'] && pop >= 5) {
+    const metalMult = Math.max(1.01, highPop ? 1.0032 : 1.005);
+    const metal = Math.round(Math.round(50 / scale) * Math.pow(metalMult, pop));
+    costs.Copper = metal;
+    costs.Aluminium = metal;
+  }
+  return costs;
+}
+
+export function canCloneCitizen(state: GameState): boolean {
+  const pop = state.resource[state.race.species];
+  if (!pop || pop.amount >= pop.max) return false;
+  const cost = getCloneCitizenCost(state);
+  if (!cost) return false;
+  return Object.entries(cost).every(([res, amount]) => (state.resource[res]?.amount ?? 0) >= amount);
+}
+
+export function cloneCitizen(state: GameState): boolean {
+  if (!canCloneCitizen(state)) return false;
+  const cost = getCloneCitizenCost(state)!;
+  for (const [res, amount] of Object.entries(cost)) state.resource[res].amount -= amount;
+  state.resource[state.race.species].amount += 1;
+  return true;
+}
+
+/** 每名 Womling 学者提供的知识上限（原版 25000 × 生产率 / 100）。 */
+export function getWomlingLabKnowledgePerScientist(state: GameState): number {
+  const prod = Number(state.tauceti['overseer']?.prod ?? 100);
+  return Math.round(25000 * prod / 100);
+}
+
+/** 原版 womling_fun.val()：按关系给 Womling 士气加成，孤独幸存者翻倍。 */
+export function getWomlingFunValue(state: GameState): number {
+  const relation = getWomlingRelation(state);
+  const upgraded = getAchievementLevel(state, 'overlord') >= 5;
+  let value = relation === 'lord'
+    ? (upgraded ? 24 : 20)
+    : relation === 'god'
+      ? (upgraded ? 12 : 10)
+      : relation === 'friend'
+        ? (upgraded ? 18 : 15)
+        : 0;
+  if (state.race['lone_survivor']) value *= 2;
+  return value;
+}
+
 export function getWomlingRelation(state: GameState): WomlingRelation | undefined {
   if (state.race['womling_friend']) return 'friend';
   if (state.race['womling_god']) return 'god';
@@ -752,6 +830,9 @@ export function getTaucetiPowerCost(state: GameState, structureId: string): numb
   if (structureId === 'tau_factory') {
     return state.tech['isolation'] ? 2 : 5;
   }
+  if (structureId === 'tauceti_casino') {
+    return state.race['lone_survivor'] ? 1 : 2;
+  }
   return TAUCETI_STRUCTURES.find((structure) => structure.id === structureId)?.powerCost ?? 0;
 }
 
@@ -826,6 +907,10 @@ export function buildTaucetiStructure(state: GameState, structureId: string): bo
       prod: Number(structure.prod ?? 0),
     });
   }
+  if (structureId === 'womling_lab') {
+    structure.scientist ??= 0;
+    structure.tech ??= 0;
+  }
   if (structureId === 'womling_farm') structure.farmers ??= 0;
   if (structureId === 'womling_mine') {
     structure.miners ??= 0;
@@ -893,6 +978,26 @@ function jobScaleValue(state: GameState, value: number): number {
 export function getTaucetiColonyCitizens(state: GameState): number {
   if (state.race['lone_survivor']) return 0;
   return jobScaleValue(state, state.tech['isolation'] ? 8 : 5);
+}
+
+/** legacy truepath.js L1970-1976: 每座 tau_housing 提供 1 点人口，high_pop 参与放大。 */
+export function getTaucetiHousingCitizens(state: GameState): number {
+  return jobScaleValue(state, 1);
+}
+
+/** 原版 jobScale()：high_pop 放大岗位与人口数量。 */
+export function getTaucetiHighPopScale(state: GameState, value: number = 1): number {
+  return jobScaleValue(state, value);
+}
+
+/** 已建成的 Tau 赌场数量（含未通电）。 */
+export function getTaucetiCasinoCount(state: GameState): number {
+  return Math.max(0, state.tauceti['tauceti_casino']?.count ?? 0);
+}
+
+/** legacy truepath.js L2626-2632: 每座赌场 1 点人口，high_pop 放大，孤独幸存者为 0。 */
+export function getTaucetiCasinoCitizens(state: GameState): number {
+  return state.race['lone_survivor'] ? 0 : jobScaleValue(state, 1);
 }
 
 export function getPitMinerCapacity(
@@ -1042,7 +1147,7 @@ export function resolveTaucetiSupport(
   if (state.race['lone_survivor']) supportPerPlatform *= 2;
   result.redCapacity = effectivePlatforms * supportPerPlatform;
   let redRemaining = result.redCapacity;
-  for (const id of ['overseer', 'womling_village', 'womling_farm', 'womling_mine']) {
+  for (const id of ['overseer', 'womling_village', 'womling_farm', 'womling_mine', 'womling_fun', 'womling_lab']) {
     const requested = configuredOn(state, id);
     const supported = Math.min(requested, Math.floor(redRemaining));
     result.supportOn[id] = supported;

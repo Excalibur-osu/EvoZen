@@ -744,7 +744,9 @@ export function getTruepathBuildCost(state: GameState, buildingId: string): Reco
   for (const [res, base] of Object.entries(building.baseCost)) {
     cost[res] = Math.round(base * mult);
   }
-  if (buildingId === 'fob' && state.race['hooved'] && count < 1) cost['Horseshoe'] = 10;
+  if (buildingId === 'fob' && state.race['hooved'] && state.resource['Horseshoe'] && count < 1) {
+    cost['Horseshoe'] = 10;
+  }
   return applyInflationToCosts(state, cost);
 }
 

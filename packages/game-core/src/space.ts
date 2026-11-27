@@ -112,9 +112,7 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     region: 'spc_home',
     name: '人造卫星',
     description: '在近地轨道部署科研卫星，扩大知识容量并提升科研效率。',
-    // 对标 legacy/src/space.js L62: reqs: { space: 2 }
     reqs: { space: 2 },
-    // 对标 legacy/src/space.js L63-68
     costs: {
       Money: spaceCost(72000, 1.22),
       Knowledge: spaceCost(28000, 1.22),
@@ -128,9 +126,7 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     region: 'spc_home',
     name: '推进剂储备站',
     description: '在轨道储存液体燃料，扩大石油与氦-3 存储容量。',
-    // 对标 legacy/src/space.js L142
     reqs: { space_explore: 1 },
-    // 对标 legacy/src/space.js L143-147
     costs: {
       Money: spaceCost(55000, 1.35),
       Aluminium: spaceCost(22000, 1.35),
@@ -143,11 +139,9 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     region: 'spc_home',
     name: 'GPS 卫星网',
     description: '部署导航卫星群；达到 4 座后开始提供贸易路线容量加成。',
-    // 对标 legacy/src/space.js L106-107
     reqs: {},
     spaceReqs: { satellite: 1 },
     notTrait: ['terrifying'],
-    // 对标 legacy/src/space.js L108-113
     costs: {
       Money: spaceCost(75000, 1.18),
       Knowledge: spaceCost(50000, 1.18),
@@ -162,9 +156,7 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     region: 'spc_home',
     name: '导航信标',
     description: '在近地轨道部署导航信标，为月球支援点提供额外容量。',
-    // 对标 legacy/src/space.js L178: reqs: { luna: 2 }
     reqs: { luna: 2 },
-    // 对标 legacy/src/space.js L179-185
     costs: {
       Money: spaceCost(75000, 1.32),
       Copper: spaceCost(38000, 1.32),
@@ -173,10 +165,7 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
       Iridium: spaceCost(1200, 1.32),
     },
     effect: '每座需要 2MW 电力；每座 on 后月球支援容量 +1。',
-    // 对标 legacy/src/space.js L186: powered(){ return powerCostMod(2); }
     powerCost: 2,
-    // 对标 legacy/src/main.js L2306: 如果 luna>=2，p_on['nav_beacon'] 每座向 spc_moon.s_max +1
-    // （EvoZen 将其建模为：nav_beacon 每座 on 对 moon 池 +1 支援）
     support: { pool: 'moon', amount: 1 },
   },
 
@@ -186,9 +175,7 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     region: 'spc_moon',
     name: '月面基地',
     description: '在月表建立可持续前哨，为月面采矿与观测提供支援能力。',
-    // 对标 legacy/src/space.js L254: reqs: { space: 3 }
     reqs: { space: 3 },
-    // 对标 legacy/src/space.js L255-260
     costs: {
       Money: spaceCost(22000, 1.32),
       Cement: spaceCost(18000, 1.32),
@@ -196,11 +183,8 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
       Polymer: spaceCost(12500, 1.32),
     },
     effect: '每座需要 4MW 电力与 2 石油/tick；铱上限 +500；每座 on 提供 2 月球支援。',
-    // 对标 legacy/src/space.js L268: powered(){ return powerCostMod(4); }
     powerCost: 4,
-    // 对标 legacy/src/space.js L266: support(){ return 2; }
     support: { pool: 'moon', amount: 2 },
-    // 对标 legacy/src/space.js L267: support_fuel(){ return { r: 'Oil', a: 2 }; }
     supportFuel: { resource: 'Oil', amountPerTick: 2 },
   },
   {
@@ -208,16 +192,13 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     region: 'spc_moon',
     name: '月面铱矿',
     description: '在月表开采稀有金属铱，向月球殖民地输送资源。',
-    // 对标 legacy/src/space.js L317
     reqs: { space: 3, luna: 1 },
-    // 对标 legacy/src/space.js L318-322
     costs: {
       Money: spaceCost(42000, 1.35),
       Lumber: spaceCost(9000, 1.35),
       Titanium: spaceCost(17500, 1.35),
     },
     effect: '每座消耗 1 月球支援，产出 0.035 铱/tick。',
-    // 对标 legacy/src/space.js L340: support(){ return -1; }
     support: { pool: 'moon', amount: -1 },
   },
   {
@@ -225,16 +206,13 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     region: 'spc_moon',
     name: '氦-3 采集站',
     description: '从月壤中采集氦-3，为未来的聚变燃料储备奠基。',
-    // 对标 legacy/src/space.js L366
     reqs: { space: 3, luna: 1 },
-    // 对标 legacy/src/space.js L367-371
     costs: {
       Money: spaceCost(38000, 1.35),
       Aluminium: spaceCost(9000, 1.35),
       Steel: spaceCost(17500, 1.35),
     },
     effect: '每座消耗 1 月球支援，产出 0.18 氦-3/tick；氦-3 上限 +100。',
-    // 对标 legacy/src/space.js L388: support(){ return -1; }
     support: { pool: 'moon', amount: -1 },
   },
   {
@@ -242,9 +220,7 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     region: 'spc_moon',
     name: '月球观测站',
     description: '利用月表无大气干扰的条件建立深空观测站，扩张知识容量并补强研究链。',
-    // 对标 legacy/src/space.js L411
     reqs: { science: 9, luna: 1 },
-    // 对标 legacy/src/space.js L412-416
     costs: {
       Money: spaceCost(200000, 1.28),
       Knowledge: spaceCost(69000, 1.28),
@@ -253,7 +229,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
       Iridium: spaceCost(1250, 1.28),
     },
     effect: '每座消耗 1 月球支援；知识上限 +5000，并提高大学知识上限贡献。',
-    // 对标 legacy/src/space.js L429-430
     support: { pool: 'moon', amount: -1 },
   },
   {
@@ -261,9 +236,7 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     region: 'spc_red',
     name: '太空港',
     description: '为红色行星建立支援枢纽，承担前线物流、停靠和后续殖民扩张入口。',
-    // 对标 legacy/src/space.js L494
     reqs: { space: 4 },
-    // 对标 legacy/src/space.js L496-499
     costs: {
       Money: spaceCost(47500, 1.32),
       Iridium: spaceCost(1750, 1.32),
@@ -271,11 +244,8 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
       Titanium: spaceCost(22500, 1.32),
     },
     effect: '每座需要 5MW 电力与 1.25 氦-3/tick；每座 on 提供 3 红星支援，并建立 mars:1 入口。',
-    // 对标 legacy/src/space.js L514
     powerCost: 5,
-    // 对标 legacy/src/space.js L510-513（baseline 3；特殊种族修饰后续补）
     support: { pool: 'red', amount: 3 },
-    // 对标 legacy/src/space.js L515
     supportFuel: { resource: 'Helium_3', amountPerTick: 1.25 },
   },
   {
@@ -283,9 +253,7 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     region: 'spc_red',
     name: '火星高塔',
     description: '在红色行星上建立稳定的深空通信与观测塔，进一步扩张前线支援能力。',
-    // 对标 legacy/src/space.js L554
     reqs: { mars: 3 },
-    // 对标 legacy/src/space.js L556-559
     costs: {
       Money: spaceCost(225000, 1.28),
       Iron: spaceCost(22000, 1.28),
@@ -293,9 +261,7 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
       Alloy: spaceCost(8000, 1.28),
     },
     effect: '每座需要 2MW 电力；每座 on 后额外提供 1 红星支援。',
-    // 对标 legacy/src/space.js L565
     powerCost: 2,
-    // 对标 legacy/src/space.js L569：baseline support = 1
     support: { pool: 'red', amount: 1 },
   },
   {
@@ -303,16 +269,13 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     region: 'spc_red',
     name: '火星居住区',
     description: '在红色行星建立居住区，每座获得支援即可容纳殖民人口。',
-    // 对标 legacy/src/space.js L721
     reqs: { mars: 1 },
-    // 对标 legacy/src/space.js L722-727（house_adjust baseline = 1.0）
     costs: {
       Money: spaceCost(38000, 1.28),
       Steel: spaceCost(15000, 1.28),
       Polymer: spaceCost(9500, 1.28),
     },
     effect: '每座消耗 1 红星支援；获得支援后增加人口上限与行星居民上限。',
-    // 对标 legacy/src/space.js L738-739：support -1，powered 0
     support: { pool: 'red', amount: -1 },
   },
   {
@@ -320,9 +283,7 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     region: 'spc_red',
     name: 'VR 中心',
     description: '在火星殖民地部署沉浸式娱乐设施，稳定前线居民情绪并提高士气承受上限。',
-    // 对标 legacy/src/space.js L813
     reqs: { mars: 1, broadcast: 3 },
-    // 对标 legacy/src/space.js L814-817
     costs: {
       Money: spaceCost(380000, 1.25),
       Copper: spaceCost(55000, 1.25),
@@ -330,7 +291,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
       Soul_Gem: spaceCost(1, 1.25),
     },
     effect: '每座消耗 1 红星支援；在非 joyless 状态下提供 +1 士气，并使士气上限 +2。',
-    // 对标 legacy/src/space.js L839-840：support -1，powered 0
     support: { pool: 'red', amount: -1 },
   },
   {
@@ -338,17 +298,13 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     region: 'spc_red',
     name: '火星车库',
     description: '在火星地表建立加固仓库，扩大关键物资的仓储容量。',
-    // 对标 legacy/src/space.js L851
     reqs: { mars: 1 },
-    // 对标 legacy/src/space.js L852-857
     costs: {
       Money: spaceCost(75000, 1.28),
       Iron: spaceCost(12000, 1.28),
       Brick: spaceCost(3000, 1.28),
       Sheet_Metal: spaceCost(1500, 1.28),
     },
-    // 对标 legacy/src/space.js L924-943 的 effect：non-cataclysm / baseline multiplier=1
-    //   Copper +6500, Iron +5500, Cement +6000, Steel +4500, Titanium +3500, Containers +20
     effect: '每座 +20 集装箱上限；并提升 铜 / 铁 / 水泥 / 钢 / 钛 的仓储上限。',
     // garage 不需要电力也不占支援（legacy 无 support / powered 字段）。
   },
@@ -357,18 +313,13 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     region: 'spc_red',
     name: '火星矿场',
     description: '在红色行星表面开采铜与钛，为前线供给关键金属。',
-    // 对标 legacy/src/space.js L983
     reqs: { mars: 1 },
-    // 对标 legacy/src/space.js L984-988
     costs: {
       Money: spaceCost(50000, 1.32),
       Lumber: spaceCost(65000, 1.32),
       Iron: spaceCost(33000, 1.32),
     },
-    // 对标 legacy/src/prod.js L93-122 + main.js L5733-5740：
-    // 产出 = support_on['red_mine'] * colonist.workers * baseline
     effect: '每座消耗 1 红星支援；获得支援后按行星居民数量产出铜与钛。',
-    // 对标 legacy/src/space.js L1011-1012：support -1，powered 0
     support: { pool: 'red', amount: -1 },
   },
   {
@@ -376,19 +327,14 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     region: 'spc_red',
     name: '火星工坊',
     description: '在红色行星上建立前哨制造基地，为殖民者提供工匠岗位。',
-    // 对标 legacy/src/space.js L1034
     reqs: { mars: 1 },
-    // 对标 legacy/src/space.js L1035-1040
     costs: {
       Money: spaceCost(90000, 1.32),
       Copper: spaceCost(25000, 1.32),
       Cement: spaceCost(12000, 1.32),
       Wrought_Iron: spaceCost(1200, 1.32),
     },
-    // 对标 legacy/src/main.js L9769-9774 + resources.js L329-334：
-    // 每座 support_on 的 fabrication 使 craftsman max +1，并按 colonist.workers 提升 crafting 速率。
     effect: '每座消耗 1 红星支援；获得支援后工匠岗位上限 +1，并提升制造效率。',
-    // 对标 legacy/src/space.js L1050-1051：support -1，powered 0
     support: { pool: 'red', amount: -1 },
   },
   {
@@ -396,9 +342,7 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     region: 'spc_red',
     name: '太空工厂',
     description: '把部分高端工业产线转移到火星，直接扩展现有工厂的可用产线。',
-    // 对标 legacy/src/space.js L1074
     reqs: { mars: 4 },
-    // 对标 legacy/src/space.js L1075-1078
     costs: {
       Money: spaceCost(75000, 1.32),
       Brick: spaceCost(10000, 1.32),
@@ -406,7 +350,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
       Mythril: spaceCost(50, 1.32),
     },
     effect: '每座需要 3MW 电力与 1 氦-3/tick；扩展工厂产线容量。',
-    // 对标 legacy/src/space.js L1091
     powerCost: 3,
   },
   {
@@ -414,16 +357,13 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     region: 'spc_red',
     name: '生物穹顶',
     description: '在火星前线建立可持续生态穹顶，为殖民地提供食物与额外居住收益。',
-    // 对标 legacy/src/space.js L1142
     reqs: { mars: 2 },
-    // 对标 legacy/src/space.js L1144-1147（忽略 deconstructor 分支 Nanite）
     costs: {
       Money: spaceCost(45000, 1.28),
       Lumber: spaceCost(65000, 1.28),
       Brick: spaceCost(1000, 1.28),
     },
     effect: '每座消耗 1 红星支援；提供额外食物产出，并提高居住区的人口上限收益。',
-    // 对标 legacy/src/space.js L1166-1168
     support: { pool: 'red', amount: -1 },
   },
   {
@@ -431,9 +371,7 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     region: 'spc_red',
     name: '异星实验室',
     description: '在火星建立高端实验设施，扩大知识上限并为后续异星资源研究预留入口。',
-    // 对标 legacy/src/space.js L1242
     reqs: { mars: 5 },
-    // 对标 legacy/src/space.js L1244-1247
     costs: {
       Money: spaceCost(750000, 1.28),
       Steel: spaceCost(100000, 1.28),
@@ -441,7 +379,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
       Elerium: (_state, count) => Math.max(0, spaceCost(20, 1.28)(_state, count) - 4),
     },
     effect: '每座消耗 1 红星支援；提高知识上限，并为后续异星资源链预留接口。',
-    // 对标 legacy/src/space.js L1281-1283
     support: { pool: 'red', amount: -1 },
   },
   {
@@ -449,9 +386,7 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     region: 'spc_red',
     name: '古代神殿',
     description: '在火星地表复建远古神殿，以殖民者的信仰力量换取全局产出加成。',
-    // 对标 legacy/src/space.js L1309: reqs: { theology: 4 }
     reqs: { theology: 4 },
-    // 对标 legacy/src/space.js L1310-1314
     costs: {
       Money: spaceCost(600000, 1.28),
       Stone: spaceCost(250000, 1.28),
@@ -466,9 +401,7 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     region: 'spc_red',
     name: '太空军营',
     description: '在火星前线驻扎太空陆战队，扩大驻军上限但消耗石油与食物。',
-    // 对标 legacy/src/space.js L1376: reqs: { marines: 1 }
     reqs: { marines: 1 },
-    // 对标 legacy/src/space.js L1377-1381（忽略 Horseshoe）
     costs: {
       Money: spaceCost(350000, 1.28),
       Alloy: spaceCost(65000, 1.28),
@@ -476,12 +409,8 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
       Wrought_Iron: spaceCost(12500, 1.28),
     },
     effect: '每座提供额外驻军上限，但每座消耗 2 石油/tick 与 10 食物/tick。',
-    // 对标 legacy/src/space.js L1398: powered(){ return 0; }
-    // space_barracks 无电力、无 support 字段。on 由油耗逐座裁剪（legacy main.js L2393-2403）。
   },
 
-  // ===== spc_hell =====
-  // 对标 legacy/src/space.js L1493-1660
   {
     id: 'geothermal',
     region: 'spc_hell',
@@ -518,7 +447,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     region: 'spc_hell',
     name: '虫群工厂',
     description: '在地狱行星生产虫群卫星组件，降低卫星成本。',
-    // 对标 legacy/src/space.js L1629: reqs: { solar: 4, hell: 1 }
     reqs: { solar: 4, hell: 1 },
     costs: {
       Money: spaceCost(75000, 1.28),
@@ -531,8 +459,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     // swarm_plant 无电力、无支援。
   },
 
-  // ===== spc_sun =====
-  // 对标 legacy/src/space.js L1700-1772
   {
     id: 'swarm_control',
     region: 'spc_sun',
@@ -567,8 +493,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     support: { pool: 'swarm', amount: -1 },
   },
 
-  // ===== spc_gas =====
-  // 对标 legacy/src/space.js L1863-1928
   {
     id: 'gas_mining',
     region: 'spc_gas',
@@ -601,8 +525,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     // 纯存储建筑，无电力。
   },
 
-  // ===== spc_gas_moon =====
-  // 对标 legacy/src/space.js L2007-2123
   {
     id: 'outpost',
     region: 'spc_gas_moon',
@@ -635,8 +557,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     powerCost: 1,
   },
 
-  // ===== spc_belt =====
-  // 对标 legacy/src/space.js L2165-2335
   {
     id: 'space_station',
     region: 'spc_belt',
@@ -707,8 +627,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     support: { pool: 'belt', amount: -1 },
   },
 
-  // ===== spc_dwarf =====
-  // 对标 legacy/src/space.js L2374-2441
   {
     id: 'elerium_contain',
     region: 'spc_dwarf',
@@ -770,8 +688,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     powerCost: 20,
   },
 
-  // ===== spc_dwarf: shipyard（真实路径专属，仅建 1 座） =====
-  // 对标 legacy/src/space.js L2548-2603
   {
     id: 'shipyard',
     region: 'spc_dwarf',
@@ -792,8 +708,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     powerCost: 50,
   },
 
-  // ===== spc_dwarf: mass_relay（分段建造，100 段后生成 m_relay） =====
-  // 对标 legacy/src/space.js L2604-2658
   {
     id: 'mass_relay',
     region: 'spc_dwarf',
@@ -813,8 +727,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     effect: '共需建造 100 段；完工后自动解锁并激活质量中继器（m_relay）。',
   },
 
-  // ===== spc_dwarf: m_relay（mass_relay 完工后出现的通电版） =====
-  // 对标 legacy/src/space.js L2660-2690
   {
     id: 'm_relay',
     region: 'spc_dwarf',
@@ -828,8 +740,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     powerCost: 100,
   },
 
-  // ===== spc_red: terraformer（分段建造，100 段后生成 atmo_terraformer） =====
-  // 对标 legacy/src/space.js L585-644
   {
     id: 'terraformer',
     region: 'spc_red',
@@ -851,8 +761,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     effect: '共需建造 100 段；完工后自动解锁大气改造通电建筑（atmo_terraformer）。',
   },
 
-  // ===== spc_red: atmo_terraformer（terraformer 完工后出现的通电版） =====
-  // 对标 legacy/src/space.js L646-687
   {
     id: 'atmo_terraformer',
     region: 'spc_red',
@@ -866,8 +774,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     powerCost: 5000,
   },
 
-  // ===== spc_red: terraform（terra 完成后的最终一键改造） =====
-  // 对标 legacy/src/space.js L688-707
   {
     id: 'terraform',
     region: 'spc_red',
@@ -879,8 +785,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     effect: '执行后永久改变红星行星特性，大幅提升产出与居住能力。',
   },
 
-  // ===== spc_red: pylon（火星能量塔，仅魔法/cataclysm 宇宙） =====
-  // 对标 legacy/src/space.js L774-805
   {
     id: 'pylon',
     region: 'spc_red',
@@ -897,8 +801,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     effect: '每座产出 0.005 法力/tick，并提供 +2 法力上限（spatialReasoning 修饰后）。',
   },
 
-  // ===== spc_sun: jump_gate（恒星跳跃门，仅真实路径，100 段） =====
-  // 对标 legacy/src/space.js L1774-1822
   {
     id: 'jump_gate',
     region: 'spc_sun',
@@ -921,8 +823,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     effect: '共需建造 100 段；只有 Tau Ceti 侧的配对跃迁门也完工后，才会建立资源通道。',
   },
 
-  // ===== spc_gas: star_dock（星际飞船船坞，仅建 1 座） =====
-  // 对标 legacy/src/space.js L1930-1967
   {
     id: 'star_dock',
     region: 'spc_gas',
@@ -942,7 +842,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
   },
 
   // ===== spc_red: red_university（火星大学，仅 orbit_decayed 宇宙） =====
-  // 对标 legacy/src/space.js L1201-1235
   // 注意：原版中此建筑与城市 university 共享 count，
   //       effect 等同于城市大学，特意设计为 orbit_decayed 路线的替代品。
   {
@@ -961,8 +860,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     effect: '效果同城市大学：+500 知识上限（科学 Lv.8+ 时为 +700）；+1 教授上限。',
   },
 
-  // ===== spc_red: wonder_statue（wish 种族专属奇观，不可主动建造） =====
-  // 对标 legacy/src/space.js L1431-1452
   {
     id: 'wonder_statue',
     region: 'spc_red',
@@ -976,8 +873,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     effect: '+5 全员士气（city_wonder_effect）。',
   },
 
-  // ===== spc_hell: hell_smelter（炼狱冶炼厂，真实路径专属） =====
-  // 对标 legacy/src/space.js L1546-1581
   {
     id: 'hell_smelter',
     region: 'spc_hell',
@@ -993,8 +888,6 @@ export const SPACE_STRUCTURES: SpaceStructureDefinition[] = [
     effect: '每座提供 2 个冶炼炉槽（Steel 类型）；无电力需求，无支援占用。',
   },
 
-  // ===== spc_gas_moon: drone（气态行星月球采矿无人机） =====
-  // 对标 legacy/src/space.js L2048-2079
   {
     id: 'drone',
     region: 'spc_gas_moon',

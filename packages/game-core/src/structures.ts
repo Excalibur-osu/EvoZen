@@ -138,8 +138,6 @@ function scaleBananaCementCost(base: number, mult: number): CostFunction {
  * 数据来源：legacy/src/actions.js
  */
 export const BASIC_STRUCTURES: StructureDefinition[] = [
-  // ---- 住房 ----
-  // actions.js L1375-1427: basic_housing
   {
     id: 'basic_housing',
     name: '小屋',
@@ -154,8 +152,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     },
     effect: '市民上限 +1',
   },
-  // actions.js L1429-1478: cottage
-  // 原版需要合成材料：Plywood, Brick, Wrought_Iron
   {
     id: 'cottage',
     name: '茅屋',
@@ -171,7 +167,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     },
     effect: '市民上限 +2',
   },
-  // actions.js L1480-1510: apartment
   {
     id: 'apartment',
     name: '公寓',
@@ -189,8 +184,23 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     effect: '市民上限 +4',
   },
 
-  // ---- 食物 ----
-  // actions.js L1728-1785: farm
+  {
+    id: 'pylon',
+    name: '尖塔',
+    description: '在城中建立魔法尖塔，产出法力并扩展法力上限。',
+    category: 'power',
+    reqs: { magic: 2 },
+    condition: (state) =>
+      state.race.universe === 'magic' && !state.race['cataclysm'] && !state.race['orbit_decayed'],
+    costs: {
+      // 原版前两座不消耗金币（count + offset >= 2 才计价）。
+      Money: (_state, count) => (count >= 2 ? Math.round(10 * Math.pow(1.48, count)) : 0),
+      Stone: (_state, count) => Math.round(12 * Math.pow(1.42, count)),
+      Crystal: (_state, count) => Math.max(0, Math.round(8 * Math.pow(1.42, count)) - 3),
+    },
+    effect: '每座产出 0.01 法力/秒（受黑暗加成）并提供 +5 法力上限。',
+  },
+
   {
     id: 'farm',
     name: '农场',
@@ -204,7 +214,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     },
     effect: '允许农民工作以获得更高效的食物产量。',
   },
-  // actions.js L1837-1926: mill
   {
     id: 'mill',
     name: '磨坊',
@@ -220,8 +229,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     effect: '食物产量 +3%（风车时代 +5%）',
   },
 
-  // ---- 基础资源 ----
-  // actions.js L2506-2590: lumber_yard
   {
     id: 'lumber_yard',
     name: '伐木场',
@@ -235,7 +242,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     },
     effect: '木材上限 +100，木材产量 +2%',
   },
-  // actions.js L2592-2665: rock_quarry
   {
     id: 'rock_quarry',
     name: '采石场',
@@ -251,7 +257,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     powered: true,
     powerCost: 1,
   },
-  // actions.js L2960-3005: mine
   {
     id: 'mine',
     name: '矿井',
@@ -266,7 +271,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     powered: true,
     powerCost: 1,
   },
-  // actions.js L3007-3005: coal_mine
   {
     id: 'coal_mine',
     name: '煤矿',
@@ -283,7 +287,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     powered: true,
     powerCost: 1,
   },
-  // actions.js L2667-2712: cement_plant
   {
     id: 'cement_plant',
     name: '水泥厂',
@@ -301,8 +304,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     powerCost: 2,
   },
 
-  // ---- 存储 ----
-  // actions.js L1928-1959: silo
   {
     id: 'silo',
     name: '粮仓',
@@ -317,7 +318,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     },
     effect: '食物上限 +500',
   },
-  // actions.js L1587-1615: smokehouse
   {
     id: 'smokehouse',
     name: '烟房',
@@ -331,7 +331,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     },
     effect: '食物上限 +100。（原版腐坏减免仅对肉食种族有效，当前物种无此效果）',
   },
-  // actions.js L2104-2200: shed
   // 原版 shed 建造成本随 storage 科技等级变化：
   // storage < 3: Money + Lumber + Stone
   // storage >= 3 (barns): Stone → Cement
@@ -352,8 +351,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     effect: '木材/石头等上限增加，提供板条箱位。',
   },
 
-  // ---- 商业 ----
-  // actions.js L2352-2505: bank
   {
     id: 'bank',
     name: '银行',
@@ -368,7 +365,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     },
     effect: '金钱上限增加。',
   },
-  // actions.js L3147-3190: trade (贸易站)
   {
     id: 'trade_post',
     name: '贸易站',
@@ -385,9 +381,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     effect: '贸易路线 +2。',
   },
 
-  // ---- 科学 ----
-  // actions.js L3643-3745: university
-  // 注意：原版 science:1 解锁的是 university，不是 library
   {
     id: 'university',
     name: '大学',
@@ -403,8 +396,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     },
     effect: '知识上限 +500，教授上限 +1。',
   },
-  // actions.js L3748-3835: library
-  // 注意：原版 library 需要 science:2（图书馆学科技），并需要合成材料
   {
     id: 'library',
     name: '图书馆',
@@ -443,8 +434,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     powerCost: 2,
   },
 
-  // ---- 军事 ----
-  // actions.js L2021-2055: hospital
   {
     id: 'hospital',
     name: '医院',
@@ -459,7 +448,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     },
     effect: '伤兵治愈待军事系统接入；后续生育科技可使医院提高人口增长速率。',
   },
-  // actions.js L1961-2019: garrison（兵营）
   {
     id: 'garrison',
     name: '兵营',
@@ -473,7 +461,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     },
     effect: '每座兵营 +2 最大士兵（军事科技 ≥5 后 +3）。',
   },
-  // actions.js L2057-2103: boot_camp
   {
     id: 'boot_camp',
     name: '训练营',
@@ -490,8 +477,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     effect: '每座训练营使士兵训练速度 +5%（VR训练科技后 +8%）。',
   },
 
-  // ---- 制造与精炼设施 ----
-  // actions.js L2843-2900: smelter
   {
     id: 'smelter',
     name: '熔炉',
@@ -504,7 +489,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     },
     effect: '初期提升铁产出；钢铁科技后转化铁与煤生产钢，高炉/转炉科技可进一步提高产线效率。',
   },
-  // actions.js L2909-2950: metal_refinery
   {
     id: 'metal_refinery',
     name: '金属精炼厂',
@@ -521,8 +505,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     powerCost: 2,
   },
 
-  // ---- 制造（工匠） ----
-  // actions.js L2714-2770: foundry
   {
     id: 'foundry',
     name: '铸造厂',
@@ -538,9 +520,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     effect: '工匠岗位上限 +1。',
   },
 
-  // ---- 仓储 ----
-  // actions.js L2239-2297: storage_yard (装运站/货运码头)
-  // 对标原版：reqs { container: 1 }，每座 +10 板条箱上限
   {
     id: 'storage_yard',
     name: '装运站',
@@ -555,8 +534,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     effect: '板条箱上限 +10（起重机后提升到 +20）；货运列车后每座额外 +1 贸易路线。',
   },
 
-  // actions.js L2299-2351: warehouse (集装箱港口)
-  // 对标原版：reqs { steel_container: 1 }，每座 +10 集装箱上限
   {
     id: 'warehouse',
     name: '集装箱港口',
@@ -571,9 +548,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     effect: '集装箱上限 +10（门式起重机后提升到 +20）。',
   },
 
-  // ---- 娱乐 ----
-  // actions.js L3285-3337: amphitheatre (圆形剧场)
-  // 对标原版：reqs { theatre: 1 }，每座 +1 娱乐者上限，+1 士气上限
   {
     id: 'amphitheatre',
     name: '圆形剧场',
@@ -589,8 +563,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     effect: '娱乐者上限 +1，士气上限 +1。',
   },
 
-  // ---- 宗教 ----
-  // actions.js L3379-3423: temple
   {
     id: 'temple',
     name: '寺庙',
@@ -622,7 +594,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     },
     effect: '信仰上限 +25。',
   },
-  // actions.js L2546-2578: sawmill
   {
     id: 'sawmill',
     name: '锯木厂',
@@ -638,7 +609,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     powered: true,
     powerCost: 1,
   },
-  // actions.js L3053-3095: oil_well
   {
     id: 'oil_well',
     name: '油井',
@@ -653,7 +623,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     },
     effect: '每座油井每秒产出 0.4 石油，石油上限 +500。',
   },
-  // actions.js L3097-3140: oil_depot
   {
     id: 'oil_depot',
     name: '石油仓库',
@@ -669,9 +638,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     effect: '石油储存上限 +1000；已解锁铀/氦-3 后额外提供对应储量上限。',
   },
 
-  // ---- 发电设施 ----
-  // actions.js L3999-4057: coal_power (燃煤发电站)
-  // 对标原版：reqs { high_tech: 2 }，每座 +5MW，消耗 0.35 Coal/tick
   {
     id: 'coal_power',
     name: '燃煤发电站',
@@ -687,8 +653,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     },
     effect: '每座 +5MW 电力，每天或每秒消耗 0.35 煤。',
   },
-  // actions.js L4058-4119: oil_power (石油发电站)
-  // 对标原版：reqs { oil: 3 }，每座 +6MW，消耗 0.65 Oil/tick
   {
     id: 'oil_power',
     name: '石油发电站',
@@ -704,8 +668,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     },
     effect: '每座 +6MW 电力，每秒消耗 0.65 石油。',
   },
-  // actions.js L2786-2841: factory (工厂)
-  // 对标原版：reqs { high_tech: 3 }，需电 3MW，开启合金/聚合物产线
   {
     id: 'factory',
     name: '工厂',
@@ -725,8 +687,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
 
   // ===== Missing Buildings Sprint =====
 
-  // actions.js L3947: biolab (生物实验室)
-  // 对标原版：reqs { genetics: 1 }，需电 2MW，+3000 知识上限
   {
     id: 'biolab',
     name: '生物实验室',
@@ -745,8 +705,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     powerCost: 2,
   },
 
-  // actions.js L3339: casino (赌场)
-  // 对标原版：reqs { gambling: 1 }，需电 3MW，+1 娱乐者岗位
   {
     id: 'casino',
     name: '赌场',
@@ -764,8 +722,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     powerCost: 3,
   },
 
-  // actions.js L3189: wharf (码头)
-  // 对标原版：reqs { wharf: 1 }，无需电，+2 贸易路线，+10 箱子/集装箱上限
   {
     id: 'wharf',
     name: '码头',
@@ -782,8 +738,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     effect: '每座提供 +2 贸易路线，+10 板条箱及集装箱容量上限。',
   },
 
-  // actions.js L3235: tourist_center (旅游中心)
-  // 对标原版：reqs { monument: 2 }，无耗电，放大娱乐/宗教建筑的效益
   {
     id: 'tourist_center',
     name: '旅游中心',
@@ -800,9 +754,6 @@ export const BASIC_STRUCTURES: StructureDefinition[] = [
     effect: '放大露天剧场、赌场等娱乐建筑提供的士气加成。',
   },
 
-  // ---- 核电设施 ----
-  // actions.js L4120-4180: fission_power (核电站)
-  // 对标原版：reqs { high_tech: 5 }，每座 +14MW，消耗 0.1 Uranium/tick
   {
     id: 'fission_power',
     name: '核电站',

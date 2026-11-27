@@ -105,7 +105,6 @@ function monumentBaseCost(mType: MonumentType): Record<string, number> {
 
 export const ARPA_PROJECTS: ArpaProjectDef[] = [
   // ===== lhc（大型强子对撞机 / 超导粒子对撞机） =====
-  // 对标 legacy/src/arpa.js L38-77
   // grant: supercollider；每次完成提升 particles tech，可多次建造
   {
     id: 'lhc',
@@ -128,7 +127,6 @@ export const ARPA_PROJECTS: ArpaProjectDef[] = [
   },
 
   // ===== stock_exchange（证券交易所） =====
-  // 对标 legacy/src/arpa.js L78-109
   {
     id: 'stock_exchange',
     name: '证券交易所',
@@ -146,7 +144,6 @@ export const ARPA_PROJECTS: ArpaProjectDef[] = [
   },
 
   // ===== tp_depot（真实路径补给站） =====
-  // 对标 legacy/src/arpa.js L110-125，path: ['truepath']
   {
     id: 'tp_depot',
     name: '星际补给站',
@@ -165,7 +162,6 @@ export const ARPA_PROJECTS: ArpaProjectDef[] = [
   },
 
   // ===== launch_facility（航天发射设施） =====
-  // 对标 legacy/src/arpa.js L126-148，rank: 1（只建一次）
   {
     id: 'launch_facility',
     name: '发射设施',
@@ -186,7 +182,6 @@ export const ARPA_PROJECTS: ArpaProjectDef[] = [
     maxRank: 1,
   },
   // ===== monument（纪念碑） =====
-  // 对标 legacy/src/arpa.js L149-185
   {
     id: 'monument',
     name: '纪念碑',
@@ -199,7 +194,6 @@ export const ARPA_PROJECTS: ArpaProjectDef[] = [
   },
 
   // ===== railway（铁路网络） =====
-  // 对标 legacy/src/arpa.js L186-221
   // grant: railway；每次完成增加贸易路线上限（与 storage_yard count 相关）
   {
     id: 'railway',
@@ -219,7 +213,6 @@ export const ARPA_PROJECTS: ArpaProjectDef[] = [
   },
 
   // ===== roid_eject（小行星弹射器） =====
-  // 对标 legacy/src/arpa.js L222-241
   // grant: roid_eject；可多次建造，质量递增，最终可弹射星球级天体
   {
     id: 'roid_eject',
@@ -238,7 +231,6 @@ export const ARPA_PROJECTS: ArpaProjectDef[] = [
   },
 
   // ===== nexus（魔法枢纽） =====
-  // 对标 legacy/src/arpa.js L242-258
   // grant: nexus；magic Lv.5+ 解锁；每次完成 +5 魔力上限
   {
     id: 'nexus',
@@ -257,7 +249,6 @@ export const ARPA_PROJECTS: ArpaProjectDef[] = [
   },
 
   // ===== syphon（魔法虹吸） =====
-  // 对标 legacy/src/arpa.js L259-300
   // 解锁条件：veil:2（魔法宇宙特殊科技）
   // 每次完成 +1 syphon 等级，从 magic universe 中虹吸魔法能量
   // syphon 阈值：20/40/60/80 对应不同效果（详见 effectText）
@@ -395,7 +386,6 @@ export function setMonumentType(state: GameState, mType: MonumentType): GameStat
 
 // ============================================================
 // ARPA Tick
-// 对标 legacy arpa.js L1684-1692 + main.js 的 arpa tick
 // ============================================================
 
 /**

@@ -203,7 +203,6 @@ export function runSpaceAction(state: GameState, actionId: string): GameState | 
       return next;
     case 'gas_mission':
       next.tech['space'] = Math.max(next.tech['space'] ?? 0, 5);
-      // 对标 legacy/src/space.js L1857：gas_mission 完成后初始化 space_station 槽位
       ensureSpaceStructure(next, 'space_station');
       return next;
     case 'gas_moon_mission':

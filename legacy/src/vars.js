@@ -1269,7 +1269,7 @@ if (convertVersion(global['version']) < 104009){
 
 
 
-global['version'] = '1.4.9';
+global['version'] = '1.4.10';
 delete global['revision'];
 delete global['beta'];
 
@@ -1313,7 +1313,7 @@ if (!global['settings']){
         q_merge: 'merge_nearby',
         cLabels: true,
         theme: 'gruvboxDark',
-        locale: 'zh-CN',
+        locale: 'en-US',
         icon: 'star'
     };
 }
@@ -1488,7 +1488,7 @@ if (!global.settings['showAchieve']){
     global.settings['showAchieve'] = false;
 }
 if (!global.settings['locale']){
-    global.settings['locale'] = 'zh-CN';
+    global.settings['locale'] = 'en-US';
 }
 if (typeof global.settings.pause === 'undefined'){
     global.settings['pause'] = false;
@@ -1517,8 +1517,14 @@ delete global.settings.keyMap['d'];
 if (typeof global.settings.qAny === 'undefined'){
     global.settings['qAny'] = false;
 }
+if (typeof global.settings.sPackOn === 'undefined'){
+    global.settings['sPackOn'] = true;
+}
 if (typeof global.settings.qAny_res === 'undefined'){
     global.settings['qAny_res'] = false;
+}
+if (typeof global.settings.sPackMsg === 'undefined'){
+    global.settings['sPackMsg'] = false;
 }
 if (typeof global.settings.expose === 'undefined'){
     global.settings['expose'] = false;
@@ -2175,7 +2181,10 @@ export function srSpeak(text, priority) {
 
 // executes a soft reset
 window.soft_reset = function reset(source){
-    source = source && source === 'replicator' ? 'replicator' : 'soft';
+    try {
+        source = source && source === 'replicator' ? 'replicator' : 'soft';
+        gtag('event', 'reset', { 'end': source});
+    } catch (err){}
     
     if (!source){
         clearSavedMessages();
@@ -2421,6 +2430,9 @@ export function clearStates(){
 
 // executes a hard reset
 window.reset = function reset(){
+    try {
+        gtag('event', 'reset', { 'end': 'hard'});
+    } catch (err){}
     localStorage.removeItem('evolved');
     global = null;
     if (webWorker.w){

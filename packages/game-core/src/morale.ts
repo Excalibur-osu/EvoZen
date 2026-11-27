@@ -65,7 +65,6 @@ export function calculateMorale(state: GameState, options: MoraleOptions = {}): 
   let morale = 100;
 
   // ----------------------------------------------------------
-  // 1. 季节加成 — 对标 legacy main.js L1317-1337
   // season: 0=春, 1=夏, 2=秋, 3=冬
   // ----------------------------------------------------------
   let seasonBonus = 0;
@@ -82,7 +81,6 @@ export function calculateMorale(state: GameState, options: MoraleOptions = {}): 
   morale += seasonBonus;
 
   // ----------------------------------------------------------
-  // 2. 天气效果 — 对标 legacy main.js L1397-1438
   // weather: 0=雨/暴风雨, 1=多云, 2=晴
   // temp: 0=冷, 1=温和, 2=热
   // wind: 0=无风, 1=有风
@@ -114,20 +112,16 @@ export function calculateMorale(state: GameState, options: MoraleOptions = {}): 
   morale += weatherBonus;
 
   // ----------------------------------------------------------
-  // 3. 失业惩罚 — 对标 legacy main.js L1469-1473
   // 每个失业人口 → 士气 -1
   // ----------------------------------------------------------
   const unemployed = (state.civic['unemployed'] as { workers: number } | undefined)?.workers ?? 0;
   let unemployedPenalty = 0;
-  // mellow 行星特性：失业不产生士气惩罚
-  // 对标 legacy main.js L1470-1477
   if (!hasPlanetTrait(state, 'mellow')) {
     unemployedPenalty = -unemployed;
     morale += unemployedPenalty;
   }
 
   // ----------------------------------------------------------
-  // 4. 压力 — 对标 legacy main.js L2968-3004
   // 每个工作岗位的压力 = workers / stress_level
   // stress_level 是岗位定义中的 stress 字段（容忍度，越高压力越低）
   // hunter 使用固定 divisor = 5
@@ -145,32 +139,22 @@ export function calculateMorale(state: GameState, options: MoraleOptions = {}): 
     if (!jobState || !jobState.display || jobState.workers <= 0) continue;
 
     let stressLevel = jobDef.stress || 5; // 默认 5
-    // mellow 行星特性：每个岗位 stress 容忍度 +2
-    // 对标 legacy main.js L2981-2983
     if (hasPlanetTrait(state, 'mellow')) {
       stressLevel += mellowVars()[1];
     }
-    // dense 行星特性：矿工压力 +1
-    // 对标 legacy main.js L2988-2990
     if (hasPlanetTrait(state, 'dense') && jobDef.id === 'miner') {
       stressLevel -= denseVars()[1];
     }
     stress -= jobState.workers / stressLevel;
   }
 
-  // 独裁政体：压力容忍度受高科技档位影响
-  // 对标 legacy civics.js L186-191 + main.js L3120-3121
   if (state.civic.govern?.type === 'autocracy') {
     stress *= getAutocracyStressMultiplier(state);
   }
-  // 社会主义：压力惩罚 +10%
-  // 对标 legacy main.js L3123-3124
   if (state.civic.govern?.type === 'socialist') {
     stress *= 1.1;
   }
 
-  // mellow 行星特性：猎人和士兵压力除数 ×1.5
-  // 对标 legacy main.js L1476, L1509-1510
   if (hasPlanetTrait(state, 'mellow')) {
     // 猎人压力已用固定 divisor=5，mellow 使其变为 5*1.5=7.5
     // 差额补偿：原始 -hunters/5，mellow 下应为 -hunters/7.5
@@ -182,8 +166,6 @@ export function calculateMorale(state: GameState, options: MoraleOptions = {}): 
 
   morale += stress;
 
-  // 驻军压力 — 对标 legacy main.js L1507-1518
-  // army_stress = garrison.max / divisor(2)
   if (state.civic.garrison) {
     let armyDivisor = 2;
     if (hasPlanetTrait(state, 'mellow')) {
@@ -195,7 +177,6 @@ export function calculateMorale(state: GameState, options: MoraleOptions = {}): 
   }
 
   // ----------------------------------------------------------
-  // 5. 娱乐 — 对标 legacy main.js L3020-3041
   // entertainment = entertainers × theatre_tech_level
   // 民主政体下倍率受 high_tech 档位影响（20% / 25% / 30%）
   // ----------------------------------------------------------
@@ -213,16 +194,12 @@ export function calculateMorale(state: GameState, options: MoraleOptions = {}): 
   }
   morale += entertainment;
 
-  // VR 中心士气加成 — 对标 legacy main.js L3064-3071
-  // 当前未接入 gaslighter 政体修正，先保留基础值 +1/座。
   let vr = 0;
   if ((options.supportedVrCenters ?? 0) > 0 && !state.race['joyless']) {
     vr = (options.supportedVrCenters ?? 0) * 1;
     morale += vr;
   }
 
-  // 政体直接调整基础士气
-  // 对标 legacy main.js L1378-1382
   morale += getGovernmentMoraleOffset(state);
 
   // ----------------------------------------------------------
@@ -294,28 +271,21 @@ export function calculateMorale(state: GameState, options: MoraleOptions = {}): 
   }
 
   // ----------------------------------------------------------
-  // 6. 士气上限 — 对标 legacy main.js L3164-3211
   // moraleCap = 100 + 赌场通电数 + 圆形剧场数 + vr_center×2 + 纪念碑×2 + 低税率奖励
   // ----------------------------------------------------------
   let moraleCap = 100;
   moraleCap += getAchievementLevel(state, 'joyless') * 2;
 
-  // 圆形剧场提高上限 — 对标 legacy main.js L3172-3174
   const amphitheatres = (state.city['amphitheatre'] as { count: number } | undefined)?.count ?? 0;
   if (!joyless) moraleCap += amphitheatres;
 
-  // 赌场提高士气上限 — 对标 legacy main.js L3167
   if (!joyless) moraleCap += options.activeCasinos ?? 0;
 
-  // VR 中心提高士气上限 — 对标 legacy main.js L3176-3177
   if (!joyless) moraleCap += (options.supportedVrCenters ?? 0) * 2;
 
-  // 纪念碑士气上限加成 — 对标 legacy arpa.js L172-175: +2 per monument
   moraleCap += getMonumentMoraleBonus(state);
 
-  // 低税率奖励 — 对标 legacy main.js L3210-3211
   // 税率 < 20 时：moraleCap += 10 - floor(tax_rate / 2)
-  // 高税率惩罚 — 对标 legacy main.js L3143-3153
   // 税率直接与 20 比较差值，>40 时额外 ×0.5 惩罚追加
   const taxRate = state.civic.taxes?.tax_rate ?? 20;
   morale += 20 - taxRate;   // L3144: morale -= tax_rate - 20
@@ -327,7 +297,6 @@ export function calculateMorale(state: GameState, options: MoraleOptions = {}): 
   }
 
   // ----------------------------------------------------------
-  // 7. 钳位 — 对标 legacy main.js L3264-3272
   // morale 下限 = 50，上限 = moraleCap
   // ----------------------------------------------------------
   if (morale < 50) {
@@ -337,7 +306,6 @@ export function calculateMorale(state: GameState, options: MoraleOptions = {}): 
   }
 
   // ----------------------------------------------------------
-  // 8. 全局乘数 — 对标 legacy main.js L3274-3289
   // morale < 100 → multiplier = morale / 100
   // morale ≥ 100 → multiplier = 1 + (morale - 100) / 200
   // ----------------------------------------------------------
@@ -367,9 +335,6 @@ export function calculateMorale(state: GameState, options: MoraleOptions = {}): 
   };
 }
 
-// ============================================================
-// 天气随机化 — 对标 legacy main.js L11816-11953
-// ============================================================
 
 function randInt(maxExclusive: number): number {
   return Math.floor(Math.random() * maxExclusive);

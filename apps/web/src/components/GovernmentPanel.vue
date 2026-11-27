@@ -82,7 +82,6 @@ function adjustTax(delta: number) {
 function isGovAvailable(def: GovernmentDef): boolean {
   // 基本前置：govern 科技等级
   if ((game.state.tech['govern'] ?? 0) < def.reqGovern) return false
-  // 神权政体额外需要 gov_theo:1（对标 legacy/src/civics.js L397）
   if (def.id === 'theocracy' && (game.state.tech['gov_theo'] ?? 0) < 1) return false
   if (def.id === 'socialist' && (game.state.tech['gov_soc'] ?? 0) < 1) return false
   if (def.id === 'corpocracy' && (game.state.tech['gov_corp'] ?? 0) < 1) return false

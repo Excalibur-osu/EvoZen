@@ -84,7 +84,6 @@ export const EVENTS: EventDefinition[] = [
 
   // ---- MAJOR 事件 ----
 
-  // legacy events.js L43-51: inspiration
   {
     id: 'inspiration',
     type: 'major',
@@ -100,7 +99,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L53-61: motivation
   {
     id: 'motivation',
     type: 'major',
@@ -116,7 +114,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L62-76: fire
   {
     id: 'fire',
     type: 'major',
@@ -130,7 +127,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L133-186: raid
   {
     id: 'raid',
     type: 'major',
@@ -152,7 +148,6 @@ export const EVENTS: EventDefinition[] = [
       const eAdv = htLevel > 0 ? htLevel + 1 : 1;
       const enemy = rng(25, 50) * eAdv;
 
-      // 对标 legacy L150-152: seededRandom(0,n)=[0,n)，即 Math.floor(Math.random()*n)
       const injured = Math.min(garrison.wounded, gSize);
       const killed = injured > 0 ? Math.floor(Math.random() * injured) : 0;
       const availableToWound = Math.max(0, gSize - injured);
@@ -182,7 +177,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L529-545: mine_collapse
   {
     id: 'mine_collapse',
     type: 'major',
@@ -203,7 +197,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L398-416: tax_revolt
   {
     id: 'tax_revolt',
     type: 'major',
@@ -227,8 +220,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L187-235: siege（三国联合围城）
-  // 条件：三邦都 hstl > 80 且无 world_control 科技
   {
     id: 'siege',
     type: 'major',
@@ -248,7 +239,6 @@ export const EVENTS: EventDefinition[] = [
       const army = armyRating(gSize, state);
       const htLevel = techLevel(state, 'high_tech');
       const eAdv = htLevel > 0 ? htLevel + 1 : 1;
-      // 对标 legacy L202: enemy = (mil0+mil1+mil2) * eAdv
       const foreign = state.civic.foreign;
       const enemy = (foreign.gov0.mil + foreign.gov1.mil + foreign.gov2.mil) * eAdv;
 
@@ -277,8 +267,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L491-527: spy（外邦间谍事件——对方暗杀我方间谍）
-  // 条件：某外邦有我方间谍（spy > 0）且未被占领/兼并/收购
   {
     id: 'enemy_spy',
     type: 'major',
@@ -312,7 +300,6 @@ export const EVENTS: EventDefinition[] = [
 
   // ---- MINOR 事件 ----
 
-  // legacy events.js L804-826: heatwave（热浪）
   {
     id: 'heatwave',
     type: 'minor',
@@ -326,7 +313,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L828-854: coldsnap（寒流）
   {
     id: 'coldsnap',
     type: 'minor',
@@ -340,7 +326,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L897-911: dark_cloud（乌云）
   {
     id: 'dark_cloud',
     type: 'minor',
@@ -354,7 +339,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L913-927: gloom（阴天）
   {
     id: 'gloom',
     type: 'minor',
@@ -368,7 +352,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L865: basicEvent('dollar','currency',...) - reqs: tech:currency
   {
     id: 'dollar',
     type: 'minor',
@@ -380,7 +363,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L873: basicEvent('pickpocket','currency',...) - reqs: tech:currency
   {
     id: 'pickpocket',
     type: 'minor',
@@ -517,8 +499,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L935-948: llama（羊驼偷吃食物）
-  // 条件：非肉食/非人工种族（Phase 1 简化：始终可触发）
   {
     id: 'llama',
     type: 'minor',
@@ -527,7 +507,6 @@ export const EVENTS: EventDefinition[] = [
       return (state.resource['Food']?.amount ?? 0) > 0;
     },
     effect(state) {
-      // 对标 legacy L936: food = Math.rand(25,100)
       const food = rng(25, 100);
       clampResource(state, 'Food', -food);
       return `🦙 一群羊驼闯入粮仓，吃掉了约 ${food} 食物！`;
@@ -538,7 +517,6 @@ export const EVENTS: EventDefinition[] = [
   // 扩展事件（追加自 legacy events.js）
   // ==========================================================
 
-  // legacy events.js L14-26: dna_replication
   {
     id: 'dna_replication',
     type: 'major',
@@ -555,7 +533,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L28-40: rna_meteor
   {
     id: 'rna_meteor',
     type: 'major',
@@ -572,7 +549,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L77-131: flare（行星耀斑，要求 ptrait:flare）
   {
     id: 'flare',
     type: 'major',
@@ -593,7 +569,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L300-332: terrorist
   {
     id: 'terrorist',
     type: 'major',
@@ -611,7 +586,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L334-348: quake（地震，需 ptrait:unstable 且 notech:quaked）
   {
     id: 'quake',
     type: 'major',
@@ -627,7 +601,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L349-363: doom（深井入侵）
   {
     id: 'doom',
     type: 'major',
@@ -643,7 +616,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L364-374: demon_influx（恶魔潮）
   {
     id: 'demon_influx',
     type: 'major',
@@ -657,7 +629,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L375-396: ruins（古代遗迹）
   {
     id: 'ruins',
     type: 'major',
@@ -680,7 +651,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L420-456: protest（抗议，republic 政体下）
   {
     id: 'protest',
     type: 'major',
@@ -697,7 +667,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L457-490: scandal（政治丑闻）
   {
     id: 'scandal',
     type: 'major',
@@ -714,7 +683,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L547-583: klepto（盗贼，rogue trait）
   {
     id: 'klepto',
     type: 'major',
@@ -737,7 +705,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L288-298: witch_hunt_crusade（魔女审判）
   {
     id: 'witch_hunt_crusade',
     type: 'major',
@@ -751,7 +718,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L608-625: brawl（aggressive trait 主战）
   {
     id: 'brawl',
     type: 'major',
@@ -768,7 +734,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L627-717: m_curious（好奇，curious trait）
   {
     id: 'm_curious',
     type: 'major',
@@ -1032,7 +997,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L964-980: cheese
   {
     id: 'cheese',
     type: 'minor',
@@ -1069,7 +1033,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L986-1009: pet（宠物）
   {
     id: 'pet',
     type: 'minor',
@@ -1154,7 +1117,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L718-727: curious1
   {
     id: 'curious1',
     type: 'minor',
@@ -1174,7 +1136,6 @@ export const EVENTS: EventDefinition[] = [
     },
   },
 
-  // legacy events.js L729-738: curious2
   {
     id: 'curious2',
     type: 'minor',
@@ -1300,9 +1261,6 @@ function filterEvents(state: GameState, type: 'major' | 'minor', lastEventId: st
 export function tickEvents(state: GameState): GameMessage[] {
   const msgs: GameMessage[] = [];
 
-  // --- Major 事件 ---
-  // 对标 legacy L12720: Math.rand(0, event.t) === 0，即每 tick 有 1/t 的概率触发
-  // 触发后重置 event.t = 999（legacy L12728）
   const majorT = state.event.t ?? 999;
   if (Math.floor(Math.random() * majorT) === 0) {
     const pool = filterEvents(state, 'major', state.event.l as string | false);
@@ -1317,8 +1275,6 @@ export function tickEvents(state: GameState): GameMessage[] {
     state.event.t = majorT - 1;
   }
 
-  // --- Minor 事件 ---
-  // 对标 legacy L12738: Math.rand(0, m_event.t) === 0，触发后重置 m_event.t = 850
   const minorT = state.m_event.t ?? 850;
   if (Math.floor(Math.random() * minorT) === 0) {
     const pool = filterEvents(state, 'minor', state.m_event.l as string | false);

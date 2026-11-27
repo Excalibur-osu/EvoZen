@@ -8,7 +8,7 @@
 import type { GameState } from '@evozen/shared-types';
 import { getAchievementLevel } from './achievements';
 import { getPsychicProductionMultiplier } from './production-modifiers';
-import { getWomlingRelation } from './tauceti';
+import { getWomlingFunValue, getWomlingLabKnowledgePerScientist, getWomlingRelation } from './tauceti';
 
 export interface ServantsState {
   max: number;
@@ -90,6 +90,7 @@ export interface WomlingTickOptions {
 export interface TauWomlingState {
   population: number;
   farmers: number;
+  scientists: number;
   miners: number;
   injured: number;
   working: number;
@@ -124,13 +125,17 @@ export function resolveTauWomlingState(
   const relation = getWomlingRelation(state);
   const overseer = state.tauceti['overseer'];
   if (!relation || !overseer || (state.tech['tau_red'] ?? 0) < 5) {
-    return { population: 0, farmers: 0, miners: 0, injured: 0, working: 0, loyalty: 0, morale: 0, productivity: 0 };
+    return {
+      population: 0, farmers: 0, scientists: 0, miners: 0, injured: 0,
+      working: 0, loyalty: 0, morale: 0, productivity: 0,
+    };
   }
 
   let loyalty = relation === 'friend' ? 25 : relation === 'god' ? 75 : 0;
   let morale = relation === 'friend' ? 75 : relation === 'god' ? 40 : 30;
   const supportedOverseers = Math.max(0, supportedOn['overseer'] ?? 0);
   loyalty += supportedOverseers * overseerValue(state);
+  morale += Math.max(0, supportedOn['womling_fun'] ?? 0) * getWomlingFunValue(state);
 
   const populationPerVillage = (state.tech['womling_pop'] ?? 0) >= 2 ? 6 : 5;
   let population = Math.max(0, supportedOn['womling_village'] ?? 0) * populationPerVillage;
@@ -140,7 +145,10 @@ export function resolveTauWomlingState(
   population = Math.min(population, farmers * cropPerFarmer);
 
   const injured = Math.min(population, Math.max(0, Number(overseer.injured ?? 0)));
-  const unemployed = Math.max(0, population - farmers - injured);
+  let unemployed = Math.max(0, population - farmers - injured);
+  // 原版劳动力顺序：农夫 → 学者（实验室）→ 矿工。
+  const scientists = Math.min(unemployed, Math.max(0, supportedOn['womling_lab'] ?? 0));
+  unemployed -= scientists;
   const miners = Math.min(unemployed, Math.max(0, supportedOn['womling_mine'] ?? 0) * 6);
 
   loyalty = Math.max(0, Math.min(100, loyalty - miners));
@@ -153,8 +161,81 @@ export function resolveTauWomlingState(
   if (farm) farm.farmers = farmers;
   const mine = state.tauceti['womling_mine'];
   if (mine) mine.miners = miners;
+  const lab = state.tauceti['womling_lab'];
+  if (lab) lab.scientist = scientists;
 
-  return { population, farmers, miners, injured, working, loyalty, morale, productivity };
+  return { population, farmers, scientists, miners, injured, working, loyalty, morale, productivity };
+}
+
+/** Womling 科技升级所需的钻研点数：round((当前等级 + 2) ^ expo)。 */
+export function getWomlingTechThreshold(state: GameState): number {
+  let expo = getAchievementLevel(state, 'overlord') >= 5 ? 4.9 : 5;
+  if (state.race['lone_survivor']) expo -= 0.1;
+  return Math.round(Math.pow(Number(state.tech['womling_tech'] ?? 0) + 2, expo));
+}
+
+/** 实验室学者提供的知识上限（原版每日学习产出）。 */
+export function getWomlingLabKnowledgeBonus(
+  state: GameState,
+  supportedOn: Record<string, number> = {},
+): number {
+  if (Math.max(0, supportedOn['womling_lab'] ?? 0) <= 0) return 0;
+  const womling = resolveTauWomlingState(state, supportedOn);
+  return womling.scientists * getWomlingLabKnowledgePerScientist(state);
+}
+
+export interface WomlingDailyResult {
+  advanced: boolean;
+  womlingTech: number;
+  progress: number;
+  threshold: number;
+  scientists: number;
+  injured: number;
+}
+
+/** 原版每日 Womling 循环：实验室钻研推进 `womling_tech`，并处理伤员增减。 */
+export function womlingDailyTick(
+  state: GameState,
+  supportedOn: Record<string, number> = {},
+  random: () => number = Math.random,
+): WomlingDailyResult {
+  const womling = resolveTauWomlingState(state, supportedOn);
+  const lab = state.tauceti['womling_lab'];
+  const overseer = state.tauceti['overseer'];
+  const result: WomlingDailyResult = {
+    advanced: false,
+    womlingTech: Number(state.tech['womling_tech'] ?? 0),
+    progress: Number(lab?.tech ?? 0),
+    threshold: getWomlingTechThreshold(state),
+    scientists: womling.scientists,
+    injured: womling.injured,
+  };
+
+  if (lab && womling.scientists > 0) {
+    if (Math.floor(random() * 10) < womling.scientists) {
+      lab.tech = Number(lab.tech ?? 0) + Math.floor(random() * (womling.scientists + 1));
+      if (Number(lab.tech) >= result.threshold) {
+        state.tech['womling_tech'] = Number(state.tech['womling_tech'] ?? 0) + 1;
+        lab.tech = 0;
+        result.advanced = true;
+      }
+    }
+  }
+
+  if (overseer) {
+    const healChance = state.tech['womling_firstaid'] ? 3 : 4;
+    if (Math.floor(random() * 10) === 0) {
+      const raw = Math.floor(random() * Math.max(0, womling.miners + womling.scientists));
+      if (raw > Number(overseer.injured ?? 0)) overseer.injured = Math.min(womling.population, raw);
+    } else if (Number(overseer.injured ?? 0) > 0 && Math.floor(random() * healChance) === 0) {
+      overseer.injured = Math.max(0, Number(overseer.injured ?? 0) - 1);
+    }
+    result.injured = Number(overseer.injured ?? 0);
+  }
+
+  result.womlingTech = Number(state.tech['womling_tech'] ?? 0);
+  result.progress = Number(lab?.tech ?? 0);
+  return result;
 }
 
 export function womlingTick(

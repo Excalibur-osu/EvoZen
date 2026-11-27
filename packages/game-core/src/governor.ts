@@ -16,9 +16,6 @@ import { getRaceMainType } from './races';
 import { hireMerc, mercCost } from './military';
 import { getInflationMultiplier } from './challenges';
 
-// ============================================================
-// 总督背景（10 种）— 对标 gmen L14-105
-// ============================================================
 
 export type GovernorBackgroundId =
   | 'soldier' | 'criminal' | 'entrepreneur' | 'educator' | 'spiritual'
@@ -47,7 +44,6 @@ export const GOVERNOR_BACKGROUNDS: Record<GovernorBackgroundId, GovernorBackgrou
 };
 
 // ============================================================
-// 总督特质（22 种）— 对标 gov_traits L107-307
 // vars 数组：[基础值, 强化值] 在 genes.governor >= 3 时启用强化
 // ============================================================
 
@@ -84,9 +80,6 @@ export const GOVERNOR_TRAITS: Record<string, GovernorTraitDef> = {
   organizer:     { id: 'organizer',     name: '组织者',     desc: '解锁 +1 任务槽（升级 +2）。',                         base: [1],        boosted: [2] },
 };
 
-// ============================================================
-// 自动化任务（13 种）— 对标 gov_tasks L863-1900+
-// ============================================================
 
 export type GovernorTaskId =
   | 'none'
@@ -174,9 +167,6 @@ export const GOVERNOR_TASKS: Record<GovernorTaskId, GovernorTaskDef> = {
   },
 };
 
-// ============================================================
-// 候选名字池（每 genus 10 个）— 对标 names L309-330
-// ============================================================
 
 export const GOVERNOR_NAMES: Record<string, string[]> = {
   humanoid:  ['桑德斯', '史密斯', '盖登', '勃艮第', '克里斯托', '克朗奇', '伯格', '莫罗斯', '鲍尔', '马克西穆斯'],

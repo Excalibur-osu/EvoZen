@@ -17,7 +17,8 @@
  */
 
 import type { GameState } from '@evozen/shared-types';
-import { unlockAchievement } from './achievements';
+import { getAchievementLevel, unlockAchievement } from './achievements';
+import { applyPillarStorageBonus } from './pillars';
 
 // ============================================================
 // 仪式（Rituals）
@@ -347,16 +348,75 @@ export function isMagicUniverse(state: GameState): boolean {
   return state.race.universe === 'magic';
 }
 
+/** 对标 legacy functions.js L1344-1354 的 darkEffect('magic') 分支。 */
+export function getMagicDarkEffect(state: GameState): number {
+  let dark = (state.prestige?.['Dark'] as { count?: number } | undefined)?.count ?? 0;
+  const harmony = (state.prestige?.['Harmony'] as { count?: number } | undefined)?.count ?? 0;
+  if (harmony > 0) dark *= 1 + harmony * 0.01;
+  const sludge = getAchievementLevel(state, 'extinct_sludge');
+  if (sludge > 0) dark *= 1 + sludge * 0.03;
+  return 1 + (Math.log(50 + dark) - 3.912023005428146) / 3;
+}
+
+export type PylonSource = 'city' | 'space' | 'tau';
+
+export interface PylonManaState {
+  source: PylonSource | null;
+  count: number;
+  /** 每座每秒法力产出（未乘 darkEffect 与全局乘区）。 */
+  ratePerSecond: number;
+  /** 每座法力上限（spatialReasoning 之前）。 */
+  capPerPylon: number;
+}
+
+function structCount(bucket: Record<string, unknown> | undefined, id: string): number {
+  const struct = bucket?.[id] as { count?: number } | undefined;
+  return Math.max(0, struct?.count ?? 0);
+}
+
+/**
+ * 对标 legacy main.js L6019-6034 / L8524-8538：三处尖塔是互斥优先级，不是叠加。
+ * 灾难/轨道衰变优先太空塔，其次隔离路线的 Tau 塔，最后才回落到城市塔。
+ */
+export function getPylonManaState(state: GameState): PylonManaState {
+  if (state.race['cataclysm'] || state.race['orbit_decayed']) {
+    const count = structCount(state.space as Record<string, unknown>, 'pylon');
+    if (count > 0) return { source: 'space', count, ratePerSecond: 0.005, capPerPylon: 2 };
+  }
+  if (state.tech['isolation']) {
+    const count = structCount(state.tauceti as Record<string, unknown>, 'pylon');
+    if (count > 0) return { source: 'tau', count, ratePerSecond: 0.0125, capPerPylon: 2 };
+  }
+  const count = structCount(state.city as unknown as Record<string, unknown>, 'pylon');
+  if (count > 0) return { source: 'city', count, ratePerSecond: 0.01, capPerPylon: 5 };
+  return { source: null, count: 0, ratePerSecond: 0, capPerPylon: 0 };
+}
+
+/** 尖塔贡献的法力上限（含 spatialReasoning 石柱乘区）。 */
+export function getPylonManaCap(state: GameState): number {
+  const pylon = getPylonManaState(state);
+  if (pylon.count <= 0) return 0;
+  return applyPillarStorageBonus(state, pylon.capPerPylon) * pylon.count;
+}
+
+export interface MagicTickOptions {
+  hungerMultiplier?: number;
+  globalMultiplier?: number;
+}
+
 /** 魔法宇宙 tick — 在主 tick 中调用 */
-export function magicTick(state: GameState, timeMul: number = 1): void {
+export function magicTick(state: GameState, timeMul: number = 1, options: MagicTickOptions = {}): void {
   if (!isMagicUniverse(state)) return;
 
-  // Mana 缓慢恢复（每秒 +0.1 / 受 mana_nexus 加成）
   const mana = state.resource['Mana'];
-  if (mana) {
-    const nexus = (state.tech['magic'] ?? 0) >= 5 ? 1.5 : 1;
-    const regen = 0.1 * nexus * timeMul;
-    mana.amount = Math.min(mana.max, mana.amount + regen);
+  const pylon = getPylonManaState(state);
+  if (mana && pylon.count > 0) {
+    let rate = pylon.count * pylon.ratePerSecond * getMagicDarkEffect(state);
+    rate *= options.hungerMultiplier ?? 1;
+    rate *= options.globalMultiplier ?? 1;
+    const nexus = Math.max(0, state.tech['nexus'] ?? 0);
+    if (nexus > 0) rate *= 1 + (nexus * 5) / 100;
+    mana.amount = Math.min(mana.max, mana.amount + rate * timeMul);
   }
 
   // 炼金转化

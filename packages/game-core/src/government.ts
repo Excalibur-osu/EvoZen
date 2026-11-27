@@ -77,10 +77,8 @@ export const GOVERNMENT_DEFS: GovernmentDef[] = [
     name: '独裁',
     description: '集权于一人，强调服从。',
     reqGovern: 1,
-    // legacy civics.js L187-191: govEffect.autocracy()
     // [0] stress 容忍度 × (1 + 25/100)（市民在高压下不闹事）
     // [1] military attack boost = 35%
-    // 注：独裁对税收无任何加成（main.js L7628 中独裁无任何 income multiplier）
     effects: ['压力容忍度提升（高科技后会进一步减轻压力惩罚）', '军事战斗力 +35%'],
   },
   {
@@ -88,9 +86,6 @@ export const GOVERNMENT_DEFS: GovernmentDef[] = [
     name: '民主',
     description: '公民参与政治，解放创造力。',
     reqGovern: 1,
-    // legacy civics.js L193-197: govEffect.democracy()
-    // [0] entertainer 加成 = 20%
-    // [1] work_malus = 5%（影响士气系统，纯属数据备注；士气系统实装后才会展现）
     effects: ['娱乐业效率提升（高科技后加成更高）', '居民工作压力 -5%（待士气系统实装后生效）'],
   },
   {
@@ -98,7 +93,6 @@ export const GOVERNMENT_DEFS: GovernmentDef[] = [
     name: '寡头',
     description: '精英阶层掌控经济命脉。',
     reqGovern: 1,
-    // legacy civics.js L200: tax penalty 5%, tax cap 20%
     effects: ['税率上限 +20%（最高可调至40%）', '基础税收效率下降（高科技后惩罚减轻）'],
   },
   {
@@ -106,7 +100,6 @@ export const GOVERNMENT_DEFS: GovernmentDef[] = [
     name: '神权',
     description: '以宗教信仰指导国家治理。',
     reqGovern: 1,
-    // legacy civics.js L205-210: govEffect.theocracy()
     // [0] temple bonus = 12%
     // [1] prof_malus = 25% (教授效率降低)
     // [2] sci_malus = 50% (科学家效率降低)
@@ -150,22 +143,14 @@ export function getTaxMultiplier(state: GameState): number {
   const govType = state.civic.govern?.type ?? 'anarchy';
   switch (govType) {
     case 'oligarchy':
-      // 寡头税收惩罚会在 high_tech:2 后下降到 -2%
-      // 对标 legacy/src/civics.js L199-203 + main.js L7628-7629
       if (techLevel(state, 'high_tech') >= 12) return 1.0;
       if (techLevel(state, 'high_tech') >= 2) return 0.98;
       return 1 - (5 / 100);
     case 'corpocracy':
-      // 企业政体：税收效率减半
-      // 对标 legacy/src/main.js L7631-7633
       return 0.5;
     case 'socialist':
-      // 社会主义：金钱类收入 -20%
-      // 对标 legacy/src/main.js L7634-7635
       return 1 - (20 / 100); // 0.8
     default:
-      // 独裁/民主/无政府：对税收无特殊加减
-      // 原版 main.js L7586-7636 中，autocracy 没有任何税收乘数
       return 1.0;
   }
 }
@@ -270,10 +255,8 @@ export function getProductionMultiplier(_state: GameState): number {
   // 并非直接乘资源产出。EvoZen 目前尚未实装士气系统，
   // 因此此函数暂时统一返回 1.0，待士气系统实装后补充。
   //
-  // 注：独裁在原版 main.js L3120-3121 中作用于 stress（提高压力容忍度），
   // 不直接影响资源产出乘数。
   //
-  // 对标 legacy/src/main.js L3274-3288 (morale → global_multiplier)
   return 1.0;
 }
 
@@ -347,8 +330,6 @@ export function changeGovernment(state: GameState, newType: GovernmentType): Gam
   if (!def) return null;
   if ((state.tech['govern'] ?? 0) < def.reqGovern) return null;
 
-  // 专属政体额外需要对应科技
-  // 对标 legacy/src/civics.js L397-L407
   if (newType === 'theocracy' && (state.tech['gov_theo'] ?? 0) < 1) return null;
   if (newType === 'socialist' && (state.tech['gov_soc'] ?? 0) < 1) return null;
   if (newType === 'corpocracy' && (state.tech['gov_corp'] ?? 0) < 1) return null;
@@ -357,7 +338,6 @@ export function changeGovernment(state: GameState, newType: GovernmentType): Gam
   const newGovern = newState.civic.govern;
   newGovern.type = newType;
 
-  // 对标 legacy/src/civics.js L461: global.civic.govern.rev = time + fr
   newGovern.rev = getGovernmentChangeCooldown(newState);
 
   return newState;

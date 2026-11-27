@@ -8,6 +8,8 @@ import {
   SHED_BASE_VALUES,
 } from './storage';
 import { getLibraryKnowledgeCapMultiplier } from './traits';
+import { getPylonManaCap } from './magic';
+import { getWomlingLabKnowledgeBonus } from './womling';
 import { getMaxTradeRoutes } from './trade';
 import { getBankVault, getCasinoVault, getInterstellarExchangeVault } from './commerce';
 import { getAchievementLevel } from './achievements';
@@ -17,9 +19,13 @@ import { getTruepathFleetCrew } from './truepath-ships';
 import {
   getPitMinerCapacity,
   getTaucetiAlienOutpostProfessorCapacity,
+  getTaucetiCasinoCitizens,
+  getTaucetiCasinoCount,
   getTaucetiColonyCitizens,
   getTaucetiFactoryCementWorkerCapacity,
   getTaucetiFactoryCraftsmanCapacity,
+  getTaucetiHighPopScale,
+  getTaucetiHousingCitizens,
   resolveTaucetiSupport,
 } from './tauceti';
 import { applyPillarStorageBonus, getPillarProductionMultiplier } from './pillars';
@@ -94,6 +100,8 @@ export function applyDerivedStateInPlace(state: GameState): void {
   const tauSupport = resolveTaucetiSupport(s, s.city.power?.activeConsumers ?? {});
   const supportedTauColonies = tauSupport.supportOn['colony'] ?? 0;
   const supportedMiningPits = tauSupport.supportOn['mining_pit'] ?? 0;
+  const tauCasinoCount = getTaucetiCasinoCount(s);
+  const tauCasinoActive = Math.max(0, s.city.power?.activeConsumers?.['tauceti_casino'] ?? 0);
 
   const setJobMax = (jobId: string, max: number): void => {
     const job = s.civic[jobId] as { max: number } | undefined;
@@ -111,6 +119,10 @@ export function applyDerivedStateInPlace(state: GameState): void {
   popCap += apartments * 4;
   popCap += lodges;
   popCap += supportedTauColonies * getTaucetiColonyCitizens(s);
+  if (s.tech['isolation']) {
+    popCap += Math.max(0, s.tauceti['tau_housing']?.count ?? 0) * getTaucetiHousingCitizens(s);
+    popCap += tauCasinoActive * getTaucetiCasinoCitizens(s);
+  }
   if ((s.tech['farm'] ?? 0) >= 1) {
     popCap += farms;
   }
@@ -192,21 +204,17 @@ export function applyDerivedStateInPlace(state: GameState): void {
   let oilMax = 0;
   oilMax += oilWells * spatialStorage(500);
   oilMax += oilDepots * spatialStorage(1000);
-  // 对标 legacy space.js L159：推进剂储备站 Oil.max +1250/座
   oilMax += getPropellantDepotOilCapBonus(s);
   s.resource['Oil'].max = oilMax;
   if ((s.tech['oil'] ?? 0) >= 1) {
     s.resource['Oil'].display = true;
   }
-  // 对标 legacy space.js L160-162 + L373：
-  // 对标 legacy actions.js L3114-3122 + space.js L160-162 + L373：
   //   Helium_3.max = oil_depot * 400 (需 display) + propellant_depot * 1000 (需 display) + helium_mine * 100
   // derived-state 会被重复调用，必须直接赋值而非 +=。
   if (s.resource['Helium_3']) {
     const heliumMineBonus = getHeliumMineHeliumCapBonus(s);
     const oilDepotHeliumBonus = s.resource['Helium_3'].display ? oilDepots * spatialStorage(400) : 0;
     s.resource['Helium_3'].max = oilDepotHeliumBonus + getPropellantDepotHeliumCapBonus(s) + heliumMineBonus;
-    // 建成首座 helium_mine 后解锁 Helium_3（legacy space.js L392）
     if (heliumMineBonus > 0) {
       s.resource['Helium_3'].display = true;
     }
@@ -217,12 +225,9 @@ export function applyDerivedStateInPlace(state: GameState): void {
     s.resource['Uranium'].max = 10 + ((s.tech['uranium'] ?? 0) >= 2 ? oilDepots * spatialStorage(250) : 0);
   }
 
-  // 对标 legacy space.js L262：moon_base 每座 Iridium.max +500（baseline 0）
   if (s.resource['Iridium']) {
     const iridiumBonus = getMoonBaseIridiumCapBonus(s);
     s.resource['Iridium'].max = iridiumBonus + getStorageBonus(s, 'Iridium');
-    // 建成首座 moon_base 后解锁 Iridium（legacy space.js L344 同时在 iridium_mine 建造时触发；
-    // 此处归一到 moon_base.max 写入后立即开启 display，简化链路）
     if (iridiumBonus > 0) {
       s.resource['Iridium'].display = true;
     }
@@ -231,7 +236,6 @@ export function applyDerivedStateInPlace(state: GameState): void {
     s.resource['Mythril'].display = true;
   }
 
-  // 对标 legacy main.js L9195-9209：gas_storage 容量上限
   if (s.resource['Oil']) {
     s.resource['Oil'].max += getGasStorageOilCapBonus(s);
   }
@@ -242,7 +246,6 @@ export function applyDerivedStateInPlace(state: GameState): void {
     s.resource['Uranium'].max += getGasStorageUraniumCapBonus(s);
   }
 
-  // 对标 legacy main.js L9746-9749：elerium_contain 容量上限
   if (s.resource['Elerium']) {
     s.resource['Elerium'].max = getEleriumContainCapBonus(s);
   }
@@ -327,27 +330,21 @@ export function applyDerivedStateInPlace(state: GameState): void {
     libraryShelving *= 1 + getStructCount('temple') * 0.05;
   }
   knowledgeMax += Math.round(libraries * libraryShelving);
-  // permafrost 行星特性：大学知识基础 +100
-  // 对标 legacy actions.js L3668: base += permafrost.vars()[1]
   const universityPlanetBonus = hasPlanetTrait(s, 'permafrost') ? permafrostVars()[1] : 0;
   knowledgeMax += universities * (universityBase + universityPlanetBonus) * universityMult;
-  // magnetic 行星特性：沃登克里夫知识上限 +100/座
-  // 对标 legacy actions.js L3867: gain += magnetic.vars()[1]
   const wardenclyffePlanetBonus = hasPlanetTrait(s, 'magnetic') ? magneticVars()[1] : 0;
   const wardenclyffeBase = 1000 + wardenclyffePlanetBonus;
   const wardenclyffePoweredBonus = (s.tech['science'] ?? 0) >= 7 ? 1500 : 1000;
-  // 对标 legacy main.js L9315-9331：沃登克里夫贡献的 caps['Knowledge'] 在加入总和前会被
-  // satellite 倍率整体缩放；必须先算 wardenclyffe 小计，再乘 satellite 修饰，最后并入 knowledgeMax。
   let wardenclyffeKnowledge = wardenclyffes * wardenclyffeBase + wardenclyffeOn * wardenclyffePoweredBonus;
   wardenclyffeKnowledge *= getSatelliteWardenclyffeMultiplier(s);
   knowledgeMax += wardenclyffeKnowledge;
-  // 对标 legacy main.js L9363-9370：satellite 直接向 caps['Knowledge'] 贡献 750/座（非 cataclysm/orbit_decayed 情形）
   knowledgeMax += getSatelliteKnowledgeCapBonus(s);
+  knowledgeMax += getWomlingLabKnowledgeBonus(s, tauSupport.supportOn);
   s.resource['Knowledge'].max = knowledgeMax;
 
   let moneyMax = 1000;
   const banks = getStructCount('bank');
-  const casinos = getStructCount('casino');
+  const casinos = getStructCount('casino') + tauCasinoCount;
   moneyMax += banks * spatialStorage(getBankVault(s));
   moneyMax += casinos * spatialStorage(getCasinoVault(s));
   const exchange = s.interstellar['exchange'] as
@@ -371,7 +368,7 @@ export function applyDerivedStateInPlace(state: GameState): void {
     getStructCount('cement_plant') * 2
       + getTaucetiFactoryCementWorkerCapacity(s, tauSupport.supportOn),
   );
-  setJobMax('banker', banks);
+  setJobMax('banker', banks + (s.tech['isolation'] ? getTaucetiHighPopScale(s, tauCasinoCount) : 0));
   setJobMax('professor', universities + getTaucetiAlienOutpostProfessorCapacity(s));
   setJobMax('scientist', wardenclyffes);
 
@@ -479,9 +476,12 @@ export function applyDerivedStateInPlace(state: GameState): void {
   const amphitheatres = getStructCount('amphitheatre');
   const casinoCount = getStructCount('casino');
   const joyless = Object.prototype.hasOwnProperty.call(s.race, 'joyless');
-  setJobMax('entertainer', joyless ? 0 : amphitheatres + casinoCount);
+  const tauCasinoEntertainers = (s.tech['theatre'] ?? 0) >= 1 ? getTaucetiHighPopScale(s, tauCasinoCount) : 0;
+  setJobMax('entertainer', joyless ? 0 : amphitheatres + casinoCount + tauCasinoEntertainers);
   const entertainerJob = s.civic['entertainer'] as { display?: boolean } | undefined;
   if (joyless && entertainerJob) entertainerJob.display = false;
+  const bankerJob = s.civic['banker'] as { display?: boolean } | undefined;
+  if (bankerJob && tauCasinoCount > 0 && s.tech['isolation']) bankerJob.display = true;
 
   const temples = getStructCount('temple');
   setJobMax('priest', temples);
@@ -560,7 +560,6 @@ export function applyDerivedStateInPlace(state: GameState): void {
     }
   }
   if (s.resource['Containers']) {
-    // 对标 legacy/src/space.js L924-934：garage 每座 +20 集装箱（baseline containers 值）。
     const garageContainers = garageCount * GARAGE_CONTAINERS_PER_BUILDING;
     const tauStorage = supportedTauColonies * (s.tech['isolation'] ? 900 : 250);
     s.resource['Containers'].max = Math.max(
@@ -633,14 +632,12 @@ export function applyDerivedStateInPlace(state: GameState): void {
   const soldiersPerGarrison = (s.tech['military'] ?? 0) >= 5 ? 3 : 2;
   s.civic.garrison.max = garrisons * soldiersPerGarrison;
 
-  // 对标 legacy main.js L8730-8732：space_barracks 每座 on 贡献额外驻军上限。
   const spaceBarracksOn = (s.space['space_barracks'] as { on?: number } | undefined)?.on ?? 0;
   if (spaceBarracksOn > 0) {
     const soldiersPerBarracks = (s.tech['marines'] ?? 0) >= 2 ? 4 : 2;
     s.civic.garrison.max += spaceBarracksOn * soldiersPerBarracks;
   }
 
-  // 对标 legacy main.js L8885-8887 / truepath.js fob.soldiers()。
   const activeFob = s.city.power?.activeConsumers?.['fob'] ?? 0;
   if (activeFob > 0) {
     const rankValue = s.race['high_pop'];
@@ -719,7 +716,8 @@ export function applyDerivedStateInPlace(state: GameState): void {
   // ============================================================
   if ((s.tech['magic'] ?? 0) >= 1 && s.resource['Mana']) {
     s.resource['Mana'].display = true;
-    if (s.resource['Mana'].max === 0) s.resource['Mana'].max = 100;  // 解锁后基础 100
+    // 项目基线 100 上限 + 当前生效尖塔（城市/Tau/太空，互斥优先级）的上限贡献。
+    s.resource['Mana'].max = 100 + getPylonManaCap(s);
   }
   if ((s.tech['magic'] ?? 0) >= 1 && s.resource['Crystal']) {
     s.resource['Crystal'].display = true;

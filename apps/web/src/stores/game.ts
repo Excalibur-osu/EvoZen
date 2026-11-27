@@ -124,6 +124,9 @@ import {
   getImplementedTaucetiStructuresForRegion as coreGetImplementedTaucetiStructuresForRegion,
   isTaucetiStructureVisible as coreIsTaucetiStructureVisible,
   getTaucetiBuildCost as coreGetTaucetiBuildCost,
+  getCloneCitizenCost as coreGetCloneCitizenCost,
+  canCloneCitizen as coreCanCloneCitizen,
+  cloneCitizen as coreCloneCitizen,
   canBuildTaucetiStructure as coreCanBuildTaucetiStructure,
   buildTaucetiStructure as coreBuildTaucetiStructure,
   isTaucetiMissionAvailable as coreIsTaucetiMissionAvailable,
@@ -1281,6 +1284,9 @@ export const useGameStore = defineStore('game', () => {
     for (const msg of result.messages) {
       messages.value.push(msg);
     }
+    if (messages.value.length > 200) {
+      messages.value = messages.value.slice(-100);
+    }
   }
 
   /** 获取佣兵费用 */
@@ -1622,6 +1628,13 @@ export const useGameStore = defineStore('game', () => {
         ? '外星前哨已经发掘完毕，现在可以研究它的功能。'
         : 'Tau Ceti 任务已完成'
       addMessage(ok ? successMessage : '任务条件或资源不足', ok ? 'info' : 'warning', 'truepath')
+      return ok
+    },
+    getCloneCitizenCost: () => coreGetCloneCitizenCost(state.value) ?? {},
+    canCloneCitizen: () => coreCanCloneCitizen(state.value),
+    cloneCitizen: () => {
+      const ok = coreCloneCitizen(state.value)
+      addMessage(ok ? '克隆完成，人口 +1' : '人口已满或资源不足', ok ? 'info' : 'warning', 'truepath')
       return ok
     },
     isWomlingRelationAvailable: () => coreIsWomlingRelationAvailable(state.value),
